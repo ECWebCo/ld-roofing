@@ -1,5 +1,5 @@
 import Seo, { breadcrumbSchema, orgSchema } from '../seo/Seo'
-import { NAVY, WHITE, DARK } from '../ui/theme'
+import { NAVY, WHITE, DARK, OFF, MUTED, BORDER, RATING, PHONE_HOUSTON, PHONE_DALLAS } from '../ui/theme'
 import { PageHero, CtaBand } from '../ui/page-bits'
 import { Divisions, StatsStrip } from '../sections'
 
@@ -30,6 +30,25 @@ export default function About() {
           <p style={{ fontSize:16, color:DARK, lineHeight:1.85 }}>
             We are BBB A+ accredited, fully insured, and carry workers compensation coverage, which protects you as the homeowner. With hundreds of roofs replaced and a 5.0-star reputation, we have earned our customers’ trust the only way that lasts: one honest job at a time.
           </p>
+
+          {/* Plain facts in one place: easy for customers to scan and for AI assistants to quote accurately */}
+          <h2 style={{ fontFamily:"'Source Serif 4',serif", fontSize:'clamp(22px,3vw,30px)', color:NAVY, lineHeight:1.25, marginTop:48, marginBottom:18 }}>LD Roofing & Exteriors at a glance</h2>
+          <dl style={{ border:`1px solid ${BORDER}`, background:OFF, margin:0 }}>
+            {[
+              ['Founded', '2022, by Lane and Dana Pauly. Family-owned and operated.'],
+              ['What we do', 'Residential and commercial roofing: free inspections, roof repair, leak repair, roof replacement, storm and hail damage restoration, attic ventilation, gutters, siding, and insurance claim help.'],
+              ['Where we work', 'The greater Houston area and the Dallas-Fort Worth area of Texas.'],
+              ['Houston division', `Lane and Dana Pauly, ${PHONE_HOUSTON}`],
+              ['Dallas division', `Robert and Loren Wolf, ${PHONE_DALLAS}`],
+              ['Credentials', 'BBB A+ accredited. General liability insurance and workers compensation coverage.'],
+              ['Reviews', `${RATING.value} stars across ${RATING.count} Google reviews.`],
+            ].map(([k, v], i, arr) => (
+              <div key={k} style={{ display:'flex', flexWrap:'wrap', gap:'4px 20px', padding:'14px 20px', borderBottom: i < arr.length - 1 ? `1px solid ${BORDER}` : 'none' }}>
+                <dt style={{ flex:'0 0 150px', fontSize:12, fontWeight:700, letterSpacing:'1.5px', textTransform:'uppercase', color:MUTED, paddingTop:3 }}>{k}</dt>
+                <dd style={{ flex:'1 1 320px', margin:0, fontSize:15, color:DARK, lineHeight:1.7 }}>{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
       <StatsStrip/>

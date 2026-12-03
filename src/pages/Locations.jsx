@@ -43,7 +43,7 @@ export default function Locations() {
       <section style={{ background:WHITE, padding:'72px 48px' }}>
         <div style={{ maxWidth:1000, margin:'0 auto' }}>
           <MetroBlock label="Greater Houston" phone={PHONE_HOUSTON} accent={NAVY} cities={citiesByMetro('houston')} counties={countiesByMetro('houston')}/>
-          <MetroBlock label="Dallas–Fort Worth" phone={PHONE_DALLAS} accent={ORANGE} cities={citiesByMetro('dallas')} counties={countiesByMetro('dallas')}/>
+          <MetroBlock label="Dallas-Fort Worth" phone={PHONE_DALLAS} accent={ORANGE} cities={citiesByMetro('dallas')} counties={countiesByMetro('dallas')}/>
           <CtaBand heading="Don’t see your city? We probably still serve it."/>
         </div>
       </section>

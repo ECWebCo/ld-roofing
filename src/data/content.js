@@ -1,4 +1,6 @@
 // ─── Shared site content (reviews, stats, gallery, process) ──────────────────
+import { RATING } from '../ui/theme.js'
+import { CITY_COUNT } from './locations.js'
 
 export const REVIEWS = [
   { name:'Rick', role:'Business Owner', stars:5, text:'"LD Roofing & Exteriors are the most professional and friendly contractors I have ever worked with. Top quality work and great pricing. Lane the owner really cares about helping his clients."' },
@@ -11,8 +13,8 @@ export const REVIEWS = [
 export const STATS = [
   { num: 500, suffix:'+', label:'Roofs Replaced' },
   { num: 10,  suffix:'+', label:'Years of Experience' },
-  { num: 63,  suffix:'',  label:'5-Star Reviews' },
-  { num: 32,  suffix:'',  label:'Cities Served' },
+  { num: RATING.count, suffix:'', label:'5-Star Reviews' },
+  { num: CITY_COUNT, suffix:'', label:'Cities Served' },
 ]
 
 // Real drone photos of LD Roofing jobs, mixed with real commercial project shots.

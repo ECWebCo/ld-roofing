@@ -8,7 +8,7 @@ export default function GalleryPage() {
   return (
     <>
       <Seo
-        title="Project Gallery | LD Roofing & Exteriors — Houston & Dallas"
+        title="Project Gallery | LD Roofing & Exteriors, Houston & Dallas"
         description="See recent residential and commercial roofing projects by LD Roofing & Exteriors across Houston and Dallas: replacements, repairs, flat roofs, gutters, and siding."
         path="/gallery"
         schema={[breadcrumbSchema(crumbs)]}

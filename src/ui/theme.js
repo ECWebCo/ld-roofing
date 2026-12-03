@@ -31,7 +31,7 @@ export const WORK_POSTER = '/photos/work-drone-poster.jpg'
 
 export const TOP_BAR_HEIGHT = 36
 
-export const RATING = { value: '5.0', count: 63 }
+export const RATING = { value: '5.0', count: 80 }
 
 export const BTN = {
   background:ORANGE, color:WHITE, border:'none',

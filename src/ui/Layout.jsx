@@ -134,11 +134,11 @@ function Footer() {
           <div>
             <div style={{ fontSize:10, fontWeight:700, letterSpacing:'3px', textTransform:'uppercase', color:ORANGE, marginBottom:16 }}>Houston Area</div>
             <a href={`tel:${PHONE_HOUSTON}`} style={{ fontSize:15, fontWeight:700, color:WHITE, textDecoration:'none', display:'block', marginBottom:14 }}>{PHONE_HOUSTON}</a>
-            {houston.slice(0,8).map(c=>(<Link key={c.slug} to={`/service-areas/${c.slug}`} style={{ fontSize:12, color:'rgba(255,255,255,0.38)', marginBottom:6, display:'block', textDecoration:'none' }}>{c.name}</Link>))}
+            {houston.slice(0,10).map(c=>(<Link key={c.slug} to={`/service-areas/${c.slug}`} style={{ fontSize:12, color:'rgba(255,255,255,0.38)', marginBottom:6, display:'block', textDecoration:'none' }}>{c.name}</Link>))}
           </div>
 
           <div>
-            <div style={{ fontSize:10, fontWeight:700, letterSpacing:'3px', textTransform:'uppercase', color:ORANGE, marginBottom:16 }}>Dallas–Fort Worth</div>
+            <div style={{ fontSize:10, fontWeight:700, letterSpacing:'3px', textTransform:'uppercase', color:ORANGE, marginBottom:16 }}>Dallas-Fort Worth</div>
             <a href={`tel:${PHONE_DALLAS}`} style={{ fontSize:15, fontWeight:700, color:WHITE, textDecoration:'none', display:'block', marginBottom:14 }}>{PHONE_DALLAS}</a>
             {dallas.slice(0,8).map(c=>(<Link key={c.slug} to={`/service-areas/${c.slug}`} style={{ fontSize:12, color:'rgba(255,255,255,0.38)', marginBottom:6, display:'block', textDecoration:'none' }}>{c.name}</Link>))}
           </div>

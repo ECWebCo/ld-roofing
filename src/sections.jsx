@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   NAVY, ORANGE, ORANGE2, OFF, DARK, MUTED, BORDER, WHITE, BTN,
-  PHONE_HOUSTON, PHONE_DALLAS, HERO_IMG, CTA_IMG,
+  PHONE_HOUSTON, PHONE_DALLAS, HERO_IMG, CTA_IMG, RATING,
   HERO_VIDEO, HERO_POSTER, WORK_VIDEO, WORK_POSTER,
 } from './ui/theme'
 import { useReveal, Counter, Stars, InspectionForm, useModals } from './ui/primitives'
@@ -357,7 +357,7 @@ export function ReviewsSection() {
             <GoogleG/>
             <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:74, fontWeight:800, color:NAVY, lineHeight:0.9, marginTop:10 }}>5.0</div>
             <div style={{ marginTop:6 }}><Stars/></div>
-            <div style={{ fontSize:13, color:MUTED, marginTop:10 }}>Based on <strong style={{ color:NAVY }}>71</strong> Google reviews</div>
+            <div style={{ fontSize:13, color:MUTED, marginTop:10 }}>Based on <strong style={{ color:NAVY }}>{RATING.count}</strong> Google reviews</div>
             <a href="https://www.google.com/search?q=LD+Roofing+%26+Exteriors+reviews" target="_blank" rel="noreferrer" style={{ marginTop:18, fontSize:13, fontWeight:700, color:ORANGE, textDecoration:'none' }}>Read them on Google →</a>
           </div>
         </div>
