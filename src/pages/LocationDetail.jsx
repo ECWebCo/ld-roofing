@@ -73,7 +73,7 @@ export default function LocationDetail() {
         <div style={{ maxWidth:900, margin:'0 auto' }}>
           {/* Trust + call row */}
           <div style={{ display:'flex', flexWrap:'wrap', gap:16, alignItems:'center', justifyContent:'space-between', padding:'18px 24px', background:OFF, border:`1px solid ${BORDER}`, marginBottom:40 }}>
-            <div style={{ display:'flex', alignItems:'center', gap:10 }}><Stars/><span style={{ fontSize:14, fontWeight:700, color:NAVY }}>5.0 · 63 reviews</span></div>
+            <div style={{ display:'flex', alignItems:'center', gap:10 }}><Stars/><span style={{ fontSize:14, fontWeight:700, color:NAVY }}>5.0 · 71 reviews</span></div>
             <div style={{ fontSize:14, color:MUTED }}>BBB A+ · Fully Insured · Free Inspections</div>
             <a href={`tel:${phone}`} style={{ fontSize:15, fontWeight:700, color:ORANGE, textDecoration:'none' }}>{phone} →</a>
           </div>

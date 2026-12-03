@@ -10,8 +10,8 @@ export const REVIEWS = [
 
 export const STATS = [
   { num: 500, suffix:'+', label:'Roofs Replaced' },
-  { num: 10,  suffix:'+', label:'Years in Business' },
-  { num: 63,  suffix:'',  label:'5-Star Reviews' },
+  { num: 10,  suffix:'+', label:'Years of Experience' },
+  { num: 71,  suffix:'',  label:'5-Star Reviews' },
   { num: 32,  suffix:'',  label:'Cities Served' },
 ]
 

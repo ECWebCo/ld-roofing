@@ -1,9 +1,9 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
 import Seo, { breadcrumbSchema, serviceSchema, faqSchema } from '../seo/Seo'
 import { NAVY, ORANGE, OFF, MUTED, BORDER, WHITE } from '../ui/theme'
-import { PageHero, CtaBand } from '../ui/page-bits'
+import { PageHero, CtaBand, FaqAccordion } from '../ui/page-bits'
 import { renderSection } from '../ui/primitives'
-import { getServiceBySlug, SERVICES } from '../data/services'
+import { getServiceBySlug, SERVICES, SERVICE_FAQS } from '../data/services'
 
 export default function ServiceDetail() {
   const { slug } = useParams()
@@ -15,6 +15,7 @@ export default function ServiceDetail() {
     { name:'Services', path:'/services' },
     { name:service.title, path:`/services/${service.slug}` },
   ]
+  const faqs = SERVICE_FAQS[service.slug] || []
   const related = SERVICES.filter(s => s.slug !== service.slug && s.audience === service.audience).slice(0, 4)
 
   return (
@@ -26,6 +27,7 @@ export default function ServiceDetail() {
         schema={[
           breadcrumbSchema(crumbs),
           serviceSchema({ name: service.title, description: service.metaDescription }),
+          ...(faqs.length ? [faqSchema(faqs)] : []),
         ]}
       />
       <PageHero eyebrow="Roofing Service" title={service.h1} intro={service.intro} crumbs={crumbs}/>
@@ -33,6 +35,12 @@ export default function ServiceDetail() {
         <div style={{ maxWidth:780, margin:'0 auto' }}>
           {service.body.map(renderSection)}
           <CtaBand heading={`Need ${service.title.toLowerCase()} in Houston or Dallas?`}/>
+
+          {faqs.length > 0 && (
+            <div style={{ marginTop:56 }}>
+              <FaqAccordion faqs={faqs} heading={`${service.title} FAQs`}/>
+            </div>
+          )}
 
           <div style={{ marginTop:56 }}>
             <div style={{ fontSize:11, fontWeight:700, letterSpacing:'3px', textTransform:'uppercase', color:ORANGE, marginBottom:18 }}>Related Services</div>

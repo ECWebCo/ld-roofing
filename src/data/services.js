@@ -200,7 +200,7 @@ export const SERVICES = [
     slug: 'residential-roofing',
     title: 'Residential Roofing',
     audience: 'residential',
-    short: 'Complete roofing for homeowners — inspection, repair, replacement, and everything in between, for every budget.',
+    short: 'Complete roofing for homeowners: inspection, repair, replacement, and everything in between, for every budget.',
     metaTitle: 'Residential Roofing in Houston & Dallas, TX | LD Roofing',
     metaDescription: 'Family-owned residential roofing in Houston and Dallas. Inspection, repair, replacement, and storm damage for every type of roof and every budget.',
     h1: 'Residential Roofing in Houston & Dallas',
@@ -262,3 +262,66 @@ export const SERVICES = [
 ]
 
 export const getServiceBySlug = (slug) => SERVICES.find(s => s.slug === slug)
+
+// ─── Service FAQs ────────────────────────────────────────────────────────────
+// Question-shaped, answer-first content. AI search engines (ChatGPT, Perplexity,
+// Google AI Overviews) quote short direct answers, so each answer leads with the
+// answer itself. Rendered on the service page and emitted as FAQPage schema.
+// Keep every claim consistent with the rest of the site.
+export const SERVICE_FAQS = {
+  'roof-replacement': [
+    { q:'How long does a roof replacement take?', a:'Most residential roof replacements take one to two days. Larger or more complex roofs can take three to four days. We give you a clear timeline before any work begins.' },
+    { q:'How do I know if I need a roof replacement or just a repair?', a:'A replacement usually makes sense when the roof is 20 or more years old, shingles are curling or missing across several areas, leaks keep coming back, or there is significant storm damage. If a repair will buy you several more good years, we will tell you. A free inspection is the only way to know for sure.' },
+    { q:'Does homeowners insurance pay for a roof replacement in Texas?', a:'Insurance typically covers a replacement when the damage comes from a covered event such as hail or wind, not from age or normal wear. In most approved storm claims the homeowner pays only the deductible. We document the damage with photos and work directly with your adjuster.' },
+  ],
+  'roof-repair': [
+    { q:'Can my roof be repaired instead of replaced?', a:'Often, yes. If the damage is limited to one area and the rest of the roof still has life left, a targeted repair is usually the right call. We document what we find with photos and only recommend a replacement when it is the better long-term choice.' },
+    { q:'What are the most common roof repairs in Texas?', a:'The most common repairs are leaks around chimneys, skylights, valleys, and flashing, wind-lifted or missing shingles, hail damage, and worn pipe boots around plumbing vents.' },
+    { q:'How quickly can you repair my roof?', a:'We can usually schedule an inspection within a few days, and sooner for active leaks. Emergency leak response is available in both the Houston and Dallas-Fort Worth areas.' },
+  ],
+  'roof-leak-repair': [
+    { q:'What should I do if my roof is leaking right now?', a:'Catch the water with a bucket, move valuables out of the way, and take photos for your insurance company. Do not climb onto a wet roof. Then call a roofer. We offer emergency leak response and will stop the water before making a permanent repair.' },
+    { q:'Why is my roof leaking?', a:'Most roof leaks start at flashing around chimneys, skylights, and walls, in roof valleys, at cracked or missing shingles after a storm, or at worn pipe boots around plumbing vents. Clogged gutters can also back water up under the roof edge.' },
+    { q:'Does the stain on my ceiling show where the leak is?', a:'Usually not. Water can travel several feet along the roof deck or a rafter before it shows up on a ceiling, so the entry point is often somewhere else. We trace the leak to its real source before repairing it.' },
+  ],
+  'roof-inspection': [
+    { q:'Is the roof inspection really free?', a:'Yes. Our roof inspections are free with no obligation. We inspect the roof, document every issue with photos, and walk you through what we find. If your roof is in good shape, we will tell you that too.' },
+    { q:'What does a roof inspection include?', a:'We check the shingles, tiles, or panels for wear and storm damage, the flashing, valleys, and penetrations for leak risk, the attic ventilation and any signs of moisture, the gutters and drainage, and the overall remaining life of the roof.' },
+    { q:'When should I have my roof inspected?', a:'Have your roof inspected after any hail or wind storm, before you buy or sell a home, when you notice a leak or ceiling stain, and before filing an insurance claim so the damage is documented.' },
+  ],
+  'attic-ventilation': [
+    { q:'How does attic ventilation affect my roof?', a:'A poorly ventilated attic traps heat that bakes shingles from below, shortens the life of the roof, and makes your air conditioner work harder. In the Texas heat, proper ventilation is one of the cheapest ways to protect a roof.' },
+    { q:'What are the signs of poor attic ventilation?', a:'Common signs are rooms that stay hot no matter the thermostat setting, high summer cooling bills, shingles that curl or age faster than expected, and moisture, mildew, or rusty nails in the attic.' },
+    { q:'What is balanced attic ventilation?', a:'Balanced ventilation means the intake vents at the soffits and the exhaust vents at the ridge or roof are sized to work together, so air moves continuously through the attic and carries heat and moisture out.' },
+  ],
+  'insurance-claims': [
+    { q:'How does a roof insurance claim work in Texas?', a:'It starts with a documented inspection of the damage. You file the claim with your carrier, an adjuster inspects the roof, and the carrier approves a scope of work. We meet your adjuster on site, provide the photo documentation, and complete the work once the claim is approved.' },
+    { q:'How much will I pay out of pocket on an approved roof claim?', a:'In most approved storm and hail claims, the homeowner pays only the deductible. We explain exactly what to expect before you file.' },
+    { q:'Should I get a roof inspection before filing an insurance claim?', a:'Yes. A free inspection tells you whether the damage justifies a claim and gives you photo documentation to support it. If the damage does not warrant a claim, we will tell you honestly. We are a roofing contractor, not a public adjuster.' },
+  ],
+  'storm-damage-repair': [
+    { q:'How do I know if my roof has hail damage?', a:'Hail damage is often invisible from the ground. Signs include dented or bruised shingles, granules collecting in gutters and downspouts, and dents in vents, flashing, or gutters. A trained inspector on the roof is the reliable way to find it.' },
+    { q:'What should I do after a hail or wind storm?', a:'Stay off the roof, take photos of any visible damage from the ground, and schedule a professional inspection. We photograph everything before any work begins, which protects you whether or not you file an insurance claim.' },
+    { q:'How soon after a storm should I have my roof checked?', a:'As soon as practical. Storm damage that looks minor can turn into leaks with the next rain, and insurance policies set deadlines for filing claims, so check your policy and get the damage documented early.' },
+  ],
+  'commercial-roofing': [
+    { q:'What types of commercial roofs do you install?', a:'We install and service TPO and EPDM single-ply membranes, modified bitumen for low-slope sections, standing seam and corrugated metal, and silicone and acrylic roof coatings.' },
+    { q:'Is a roof coating cheaper than replacing a flat roof?', a:'Yes. When the existing flat roof is still structurally sound, a coating can extend its life at a fraction of the cost of a replacement. When replacement is the smarter long-term move, we lay out the numbers so you can decide.' },
+    { q:'How long does a commercial flat roof last?', a:'A TPO roof typically lasts 20 to 30 years, EPDM rubber 25 to 30 years, and modified bitumen 15 to 25 years. Scheduled maintenance helps a roof reach the top of its range.' },
+  ],
+  'residential-roofing': [
+    { q:'What residential roofing services do you offer?', a:'We handle free inspections, roof repair, leak repair, full roof replacement, storm and hail damage restoration, attic ventilation, gutters, siding, and insurance claim guidance for homeowners in the Houston and Dallas-Fort Worth areas.' },
+    { q:'What is the best type of roof for a Texas home?', a:'For most Texas homes, architectural asphalt shingle offers the best balance of cost, durability, and appearance. Impact-resistant Class 4 shingles can earn an insurance discount in hail-prone areas, and standing seam metal lasts 40 to 70 years for homeowners who want a longer-lived roof.' },
+    { q:'Are you insured?', a:'Yes. LD Roofing & Exteriors carries general liability insurance and workers compensation coverage and is BBB A+ accredited. Texas does not require a state license for roofers, so insurance and workers compensation are the most important things to verify when hiring one.' },
+  ],
+  'gutters': [
+    { q:'Why do gutters matter for my roof?', a:'Gutters carry water away from the roof edge, siding, and foundation. When they clog, sag, or are pitched wrong, water backs up under the roof edge and pools against the foundation, two of the most expensive places for water to go.' },
+    { q:'Do you repair gutters or only replace them?', a:'Both. We repair sagging, leaking, or detached gutters, re-pitch runs so they drain, add or reposition downspouts, and install new seamless gutter systems when a repair is not enough.' },
+    { q:'What are the signs my gutters need repair?', a:'Look for gutters that sag or pull away from the house, leaks at the seams, water spilling over the sides during rain, and water pooling near the foundation.' },
+  ],
+  'siding': [
+    { q:'Does insurance cover siding damaged in a storm?', a:'Often, yes. Siding is frequently damaged in the same hail or wind storm as the roof, and it can usually be handled under the same insurance claim.' },
+    { q:'Do you repair siding or only replace it?', a:'Both. We repair storm and hail damage, replace cracked or missing panels, and handle full siding replacement when needed.' },
+    { q:'Why does a roofing company handle siding?', a:'The same storms that damage a roof usually damage the siding. Handling both lets us document all of the damage at once and restore the whole exterior under one claim and one crew.' },
+  ],
+}
