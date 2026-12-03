@@ -25,7 +25,7 @@ export const CTA_IMG  = '/photos/our-work-luxury-roof.jpg'
 
 export const TOP_BAR_HEIGHT = 36
 
-export const RATING = { value: '5.0', count: 71 }
+export const RATING = { value: '5.0', count: 80 }
 
 export const BTN = {
   background:ORANGE, color:WHITE, border:'none',

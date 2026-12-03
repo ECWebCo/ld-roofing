@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
   NAVY, ORANGE, ORANGE2, OFF, DARK, MUTED, BORDER, WHITE, BTN,
-  PHONE_HOUSTON, PHONE_DALLAS, HERO_IMG, CTA_IMG,
+  PHONE_HOUSTON, PHONE_DALLAS, HERO_IMG, CTA_IMG, RATING,
 } from './ui/theme'
 import { useReveal, Counter, Stars, InspectionForm, useModals } from './ui/primitives'
 import laneFamilyImg from './lane-family.png'
@@ -328,7 +328,7 @@ export function ReviewsSection() {
           </div>
           <div style={{ textAlign:'right' }}>
             <div style={{ display:'flex', alignItems:'center', gap:8, justifyContent:'flex-end', marginBottom:4 }}><Stars/><span style={{ fontSize:18, fontWeight:800, color:NAVY }}>5.0</span></div>
-            <div style={{ fontSize:12, color:MUTED }}>71 Google Reviews</div>
+            <div style={{ fontSize:12, color:MUTED }}>{RATING.count} Google Reviews</div>
           </div>
         </div>
         <div className="ld-rev3" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:20, marginBottom:20 }}>

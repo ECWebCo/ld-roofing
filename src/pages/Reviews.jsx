@@ -1,5 +1,5 @@
 import Seo, { breadcrumbSchema, orgSchema } from '../seo/Seo'
-import { WHITE } from '../ui/theme'
+import { WHITE, RATING } from '../ui/theme'
 import { PageHero, CtaBand } from '../ui/page-bits'
 import { ReviewsSection } from '../sections'
 
@@ -9,7 +9,7 @@ export default function Reviews() {
     <>
       <Seo
         title="Reviews | LD Roofing & Exteriors — 5.0 Stars in Houston & Dallas"
-        description="Read what Houston and Dallas homeowners say about LD Roofing & Exteriors. 5.0-star rated across 71 Google reviews for honest, quality roofing and great communication."
+        description={`Read what Houston and Dallas homeowners say about LD Roofing & Exteriors. ${RATING.value}-star rated across ${RATING.count} Google reviews for honest, quality roofing and great communication.`}
         path="/reviews"
         schema={[breadcrumbSchema(crumbs), orgSchema()]}
       />

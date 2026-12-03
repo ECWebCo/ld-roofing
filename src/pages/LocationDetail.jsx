@@ -1,6 +1,6 @@
 import { useParams, Navigate, Link } from 'react-router-dom'
 import Seo, { breadcrumbSchema, localBusinessSchema, faqSchema } from '../seo/Seo'
-import { NAVY, ORANGE, OFF, MUTED, BORDER, WHITE, DARK, SITE_URL, PHONE_HOUSTON, PHONE_DALLAS } from '../ui/theme'
+import { NAVY, ORANGE, OFF, MUTED, BORDER, WHITE, DARK, SITE_URL, PHONE_HOUSTON, PHONE_DALLAS, RATING } from '../ui/theme'
 import { PageHero, CtaBand, FaqAccordion } from '../ui/page-bits'
 import { Stars, renderSection } from '../ui/primitives'
 import { getLocationBySlug, getLocationBySlug as findLoc } from '../data/locations'
@@ -54,7 +54,7 @@ export default function LocationDetail() {
     <>
       <Seo
         title={`${where} Roofing: Repair, Replacement & Leak Repair | LD Roofing`}
-        description={`${where} roofing contractor rated 5.0 stars across 71 reviews. Roof repair, leak repair, replacement, and storm damage. Free inspections, BBB A+, fully insured. Call ${phone}.`}
+        description={`${where} roofing contractor rated ${RATING.value} stars across ${RATING.count} reviews. Roof repair, leak repair, replacement, and storm damage. Free inspections, BBB A+, fully insured. Call ${phone}.`}
         path={`/service-areas/${loc.slug}`}
         schema={[
           breadcrumbSchema(crumbs),
@@ -73,7 +73,7 @@ export default function LocationDetail() {
         <div style={{ maxWidth:900, margin:'0 auto' }}>
           {/* Trust + call row */}
           <div style={{ display:'flex', flexWrap:'wrap', gap:16, alignItems:'center', justifyContent:'space-between', padding:'18px 24px', background:OFF, border:`1px solid ${BORDER}`, marginBottom:40 }}>
-            <div style={{ display:'flex', alignItems:'center', gap:10 }}><Stars/><span style={{ fontSize:14, fontWeight:700, color:NAVY }}>5.0 · 71 reviews</span></div>
+            <div style={{ display:'flex', alignItems:'center', gap:10 }}><Stars/><span style={{ fontSize:14, fontWeight:700, color:NAVY }}>{RATING.value} · {RATING.count} reviews</span></div>
             <div style={{ fontSize:14, color:MUTED }}>BBB A+ · Fully Insured · Free Inspections</div>
             <a href={`tel:${phone}`} style={{ fontSize:15, fontWeight:700, color:ORANGE, textDecoration:'none' }}>{phone} →</a>
           </div>
