@@ -18,16 +18,16 @@ export const STATS = [
 ]
 
 // Real drone photos of LD Roofing jobs, mixed with real commercial project shots.
+// One photo per job or angle: do not repeat near-identical shots.
 export const GALLERY = [
-  { src:'/photos/aerial-2story-pool.jpg', label:'Full Roof Replacement' },
-  { src:'/photos/gallery-commercial-dallas.jpg', label:'Commercial Project, Dallas' },
-  { src:'/photos/aerial-tan-ranch.jpg', label:'Residential Reroof' },
-  { src:'/photos/aerial-craftsmanship.jpg', label:'New Roof, Up Close' },
-  { src:'/photos/gallery-commercial-flat-dfw.jpg', label:'Commercial Flat Roof, DFW' },
-  { src:'/photos/aerial-charcoal.jpg', label:'Charcoal Shingle Roof' },
-  { src:'/photos/aerial-blue-hip.jpg', label:'Hip Roof Replacement' },
-  { src:'/photos/gallery-commercial-install-houston.jpg', label:'Commercial Install, Houston' },
-  { src:'/photos/aerial-tan-wide.jpg', label:'Architectural Shingle Roof' },
+  { src:'/photos/work-estate-roof.jpg', label:'Full roof replacement' },
+  { src:'/photos/gallery-commercial-flat-dfw.jpg', label:'Commercial flat roof, DFW' },
+  { src:'/photos/work-hip-ranch.jpg', label:'Hip roof replacement' },
+  { src:'/photos/work-ridge-detail.jpg', label:'Ridge and vent detail' },
+  { src:'/photos/work-townhomes.jpg', label:'Townhome roofs' },
+  { src:'/photos/gallery-commercial-dallas.jpg', label:'Commercial project, Dallas' },
+  { src:'/photos/work-courtyard.jpg', label:'Courtyard ranch, new roof' },
+  { src:'/photos/gallery-commercial-install-houston.jpg', label:'Commercial install, Houston' },
 ]
 
 export const PROCESS = [

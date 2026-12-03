@@ -7,6 +7,7 @@ import {
 import { ModalProvider, ScheduleModal, CallPicker } from './primitives'
 import { SERVICES } from '../data/services'
 import { citiesByMetro } from '../data/locations'
+import { SECTION_CSS } from './section-css'
 
 const NAV_LINKS = [
   ['/services', 'Services'],
@@ -103,6 +104,7 @@ function Nav({ onSchedule, onCall }) {
         a{color:inherit}
         .reveal{opacity:0;transform:translateY(28px);transition:opacity 0.8s ease, transform 0.8s ease}
         .reveal.is-in{opacity:1;transform:none}
+        ${SECTION_CSS}
         @media(max-width:900px){.ld-links{display:none!important}.ld-cta{display:none!important}.ld-ham{display:flex!important}}
       `}</style>
     </>

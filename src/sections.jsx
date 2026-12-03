@@ -1,328 +1,73 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback, createContext, useContext } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  NAVY, ORANGE, ORANGE2, OFF, DARK, MUTED, BORDER, WHITE, BTN,
-  PHONE_HOUSTON, PHONE_DALLAS, HERO_IMG, CTA_IMG, RATING,
-  HERO_VIDEO, HERO_POSTER, WORK_VIDEO, WORK_POSTER,
+  NAVY, ORANGE, OFF, MUTED, BORDER, WHITE,
+  PHONE_HOUSTON, PHONE_DALLAS, EMAIL, RATING, WORK_VIDEO, WORK_POSTER,
 } from './ui/theme'
-import { useReveal, Counter, Stars, InspectionForm, useModals } from './ui/primitives'
+import { useReveal, Counter, Stars, useModals } from './ui/primitives'
 import laneFamilyImg from './lane-family.png'
 import wolfFamilyImg from './wolf-family.png'
 import { SERVICES } from './data/services'
 import { ROOF_TYPES } from './data/roofTypes'
 import { REVIEWS, STATS, GALLERY, PROCESS } from './data/content'
-import { citiesByMetro } from './data/locations'
+import { LOCATIONS, citiesByMetro, placeName } from './data/locations'
 
-// ─── Shared aesthetic tokens ────────────────────────────────────────────────
-const CARD = '0 12px 40px rgba(15,31,75,0.08)'
-const CARD_HOVER = '0 24px 64px rgba(15,31,75,0.16)'
-const RADIUS = 8
-const eyebrow = { fontSize:11, fontWeight:700, letterSpacing:'4px', textTransform:'uppercase', color:ORANGE }
-const serifH2 = { fontFamily:"'Source Serif 4',serif", fontSize:'clamp(30px,4vw,46px)', color:NAVY, lineHeight:1.08, letterSpacing:'-0.5px' }
+const SERIF = "'Source Serif 4',serif"
+const INK = '#4B5563'
 
-// Reusable eyebrow + heading block
-function Kicker({ label, title, sub, light = false, center = false, maxW = 620 }) {
-  return (
-    <div style={{ textAlign: center ? 'center' : 'left', maxWidth: center ? maxW : 'none', margin: center ? '0 auto' : 0 }}>
-      <div style={{ display:'inline-flex', alignItems:'center', gap:12, marginBottom:16 }}>
-        <span style={{ width:26, height:2, background:ORANGE }}/>
-        <span style={eyebrow}>{label}</span>
-      </div>
-      <h2 style={{ ...serifH2, color: light ? WHITE : NAVY }}>{title}</h2>
-      {sub && <p style={{ fontSize:16.5, color: light ? 'rgba(255,255,255,0.62)' : MUTED, lineHeight:1.8, marginTop:16, maxWidth:maxW, ...(center ? { marginLeft:'auto', marginRight:'auto' } : {}) }}>{sub}</p>}
-    </div>
-  )
+// ─── Which division is the visitor near? ─────────────────────────────────────
+// One switch (in the hero) that the rest of the page follows: who to call,
+// which family is highlighted, and which cities are listed first.
+const TEAMS = {
+  houston: {
+    key:'houston', label:'Houston', area:'Greater Houston', first:'Lane', names:'Lane & Dana Pauly', phone:PHONE_HOUSTON, img:laneFamilyImg,
+    hero:'Lane and Dana Pauly run our Houston division, and Lane personally oversees every job from the first inspection to the final walkthrough.',
+    desc:'Lane and Dana founded LD Roofing to be the company they would want working on their own home. Lane personally oversees every Houston job, from the first inspection to the final walkthrough.',
+  },
+  dallas: {
+    key:'dallas', label:'Dallas-Fort Worth', area:'Dallas-Fort Worth', first:'Robert', names:'Robert & Loren Wolf', phone:PHONE_DALLAS, img:wolfFamilyImg,
+    hero:'Robert and Loren Wolf run our Dallas-Fort Worth division with the same family standard: clear communication and clean, lasting work.',
+    desc:'Robert and Loren Wolf bring the same family-first values to DFW. Their team handles both residential and commercial roofing, and they have built their name on communication and clean, lasting work.',
+  },
 }
-
-// ─── Hero ────────────────────────────────────────────────────────────────────
-export function Hero() {
-  const [scrollY, setScrollY] = useState(0)
+// Outside the home page there is no switch, so nothing is marked as "near".
+const MetroContext = createContext({ metro:null, setMetro:() => {}, team:TEAMS.houston })
+export const useMetro = () => useContext(MetroContext)
+export function MetroProvider({ children }) {
+  const [metro, setMetroState] = useState('houston')
   useEffect(() => {
-    const fn = () => setScrollY(window.scrollY)
-    window.addEventListener('scroll', fn, { passive:true })
-    return () => window.removeEventListener('scroll', fn)
+    try { const saved = localStorage.getItem('ld-metro'); if (saved === 'dallas' || saved === 'houston') setMetroState(saved) } catch { /* storage unavailable */ }
   }, [])
-  return (
-    <section style={{ position:'relative', minHeight:'100vh', display:'flex', alignItems:'center', background:NAVY, overflow:'hidden' }}>
-      <video autoPlay muted loop playsInline poster={WORK_POSTER} aria-hidden="true"
-        style={{ position:'absolute', inset:0, width:'100%', height:'116%', objectFit:'cover', objectPosition:'center 42%', opacity:1, transform:`translateY(${scrollY * 0.18}px)`, willChange:'transform' }}>
-        <source src={WORK_VIDEO} type="video/mp4" />
-      </video>
-      {/* Neutral shadow scrim (no blue cast) — darkens only where the text sits so the footage stays true-color */}
-      <div style={{ position:'absolute', inset:0, background:`linear-gradient(103deg, rgba(8,10,16,0.76) 0%, rgba(8,10,16,0.42) 36%, rgba(8,10,16,0.08) 64%, transparent 100%)` }}/>
-      <div style={{ position:'absolute', inset:0, background:`linear-gradient(to top, rgba(8,10,16,0.5) 0%, transparent 26%)` }}/>
-      <div style={{ position:'absolute', left:0, top:0, bottom:0, width:5, background:ORANGE }}/>
-
-      <div style={{ position:'relative', maxWidth:1240, margin:'0 auto', padding:'150px 48px 110px', width:'100%' }}>
-        <div className="ld-hero-grid" style={{ display:'grid', gridTemplateColumns:'1fr 400px', gap:72, alignItems:'center' }}>
-          <div>
-            <div style={{ display:'inline-flex', alignItems:'center', gap:12, marginBottom:22 }}>
-              <div style={{ width:28, height:3, background:ORANGE }}/>
-              <span style={{ ...eyebrow, textShadow:'0 1px 12px rgba(0,0,0,0.4)' }}>Family-Owned · Houston & Dallas</span>
-            </div>
-            <h1 style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:'clamp(50px,7.2vw,92px)', fontWeight:800, color:WHITE, lineHeight:0.92, marginBottom:26, textTransform:'uppercase', letterSpacing:'-0.5px', textShadow:'0 2px 30px rgba(0,0,0,0.35)' }}>
-              Roofing You<br/>Can Actually<br/><span style={{ color:ORANGE }}>Trust.</span>
-            </h1>
-            <p style={{ fontSize:17.5, color:'rgba(255,255,255,0.9)', lineHeight:1.75, marginBottom:36, maxWidth:490, textShadow:'0 1px 16px rgba(0,0,0,0.5)' }}>
-              We're a family crew, not a call center. Lane runs Houston, Robert runs Dallas, and an owner is on-site for every job from the first inspection to the final cleanup. Free inspections, straight answers, and roofs built to handle Texas hail and heat.
-            </p>
-            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'12px 30px', maxWidth:400 }}>
-              {[['BBB A+ Rated','Accredited Business'],['5.0 ★ Google','71 Verified Reviews'],['Fully Insured','Workers Comp Covered'],['Free Inspections','No Commitment']].map(([a,b])=>(
-                <div key={a} style={{ display:'flex', gap:10, alignItems:'flex-start' }}>
-                  <span style={{ color:ORANGE, marginTop:2, flexShrink:0, fontSize:14 }}>✓</span>
-                  <div>
-                    <div style={{ fontSize:13, fontWeight:700, color:WHITE }}>{a}</div>
-                    <div style={{ fontSize:11, color:'rgba(255,255,255,0.55)', marginTop:1 }}>{b}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop:30, display:'inline-flex', alignItems:'center', gap:11, border:`2px solid ${ORANGE}`, borderRadius:3, padding:'9px 16px', background:'rgba(8,10,16,0.32)', backdropFilter:'blur(3px)' }}>
-              <span style={{ color:ORANGE, fontSize:16 }}>★</span>
-              <span style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:800, textTransform:'uppercase', letterSpacing:'1.5px', fontSize:13.5, color:WHITE }}>Est. 2022 · Texas Family-Owned</span>
-            </div>
-          </div>
-          <div style={{ background:WHITE, borderRadius:RADIUS, overflow:'hidden', boxShadow:'0 30px 80px rgba(0,0,0,0.45)' }}>
-            <div style={{ background:NAVY, borderBottom:`4px solid ${ORANGE}`, padding:'22px 24px' }}>
-              <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:22, fontWeight:700, textTransform:'uppercase', letterSpacing:'1px', color:WHITE, marginBottom:2 }}>Get a Free Inspection</div>
-              <div style={{ fontSize:13, color:'rgba(255,255,255,0.6)' }}>We respond within 24 hours</div>
-            </div>
-            <InspectionForm/>
-          </div>
-        </div>
-      </div>
-      <style>{`@media(max-width:900px){.ld-hero-grid{grid-template-columns:1fr!important}}`}</style>
-    </section>
-  )
+  const setMetro = useCallback(m => {
+    setMetroState(m)
+    try { localStorage.setItem('ld-metro', m) } catch { /* storage unavailable */ }
+  }, [])
+  return <MetroContext.Provider value={{ metro, setMetro, team:TEAMS[metro] }}>{children}</MetroContext.Provider>
 }
 
-export function TrustBar() {
-  const items = ['Free Inspections, No Commitment','Fully Insured & Workers Comp','Residential & Commercial','Serving Houston & Dallas','BBB A+ Accredited','5.0 ★ · 71 Google Reviews','Family-Owned Since 2022']
-  const row = [...items, ...items]
+function MetroSwitch({ light = false }) {
+  const { metro, setMetro } = useMetro()
   return (
-    // Scrolling marquee of trust points
-    <div style={{ background:ORANGE, overflow:'hidden', position:'relative', zIndex:3 }}>
-      <div className="ld-marquee" style={{ display:'flex', whiteSpace:'nowrap', padding:'17px 0 15px', width:'max-content' }}>
-        {row.map((t,i)=>(
-          <span key={i} style={{ fontSize:12.5, fontWeight:700, color:'#fff', letterSpacing:'0.5px', padding:'0 26px', display:'inline-flex', alignItems:'center', gap:9 }}>
-            <span style={{ color:'rgba(255,255,255,0.55)', fontSize:10 }}>◆</span> {t}
-          </span>
-        ))}
-      </div>
-      <style>{`.ld-marquee{animation:ldscroll 34s linear infinite}@keyframes ldscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.ld-marquee{animation:none}}`}</style>
+    <div className={`ld-seg ${light ? 'ld-seg--light' : ''}`} role="group" aria-label="Choose your area">
+      {Object.values(TEAMS).map(t => (
+        <button key={t.key} type="button" aria-pressed={metro === t.key} onClick={() => setMetro(t.key)}>{t.label}</button>
+      ))}
     </div>
   )
 }
 
-export function StatsStrip() {
-  const [ref, shown] = useReveal(0.2)
+// ─── Small shared pieces ─────────────────────────────────────────────────────
+const Arrow = ({ size = 16, dir = 'right' }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" style={dir === 'left' ? { transform:'rotate(180deg)' } : undefined}>
+    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+)
+const PhoneIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/></svg>
+)
+function GoogleG({ size = 22 }) {
   return (
-    <section ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:WHITE, padding:'64px 48px' }}>
-      <div style={{ maxWidth:1100, margin:'0 auto', display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:24 }} className="ld-stats">
-        {STATS.map((s,i)=>(
-          <div key={i} style={{ textAlign:'center', padding:'8px 0' }}>
-            <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:'clamp(42px,5vw,64px)', fontWeight:800, color:NAVY, lineHeight:1, marginBottom:6 }}>
-              <Counter to={s.num} suffix={s.suffix}/>
-            </div>
-            <div style={{ fontSize:11, fontWeight:700, letterSpacing:'2px', textTransform:'uppercase', color:MUTED }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-      <style>{`@media(max-width:768px){.ld-stats{grid-template-columns:repeat(2,1fr)!important;gap:32px!important}}`}</style>
-    </section>
-  )
-}
-
-export function ServicesSection() {
-  const { openSchedule } = useModals()
-  const [tab, setTab] = useState('residential')
-  const [ref, shown] = useReveal(0.1)
-  const list = SERVICES.filter(s => tab === 'commercial' ? s.audience === 'commercial' : s.audience === 'residential')
-
-  return (
-    <section id="services" ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:OFF, padding:'104px 48px' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto' }}>
-        <div className="ld-svc-wrap" style={{ display:'grid', gridTemplateColumns:'0.9fr 1.1fr', gap:64, alignItems:'start' }}>
-          {/* Left: heading, toggle, image, CTA */}
-          <div>
-            <Kicker label="What We Do" title={<>Complete roofing,<br/>done by owners.</>} sub="From a single leak to a full replacement, an owner is on every job. Switch between residential and commercial to see what we handle." />
-            <div style={{ display:'inline-flex', background:WHITE, border:`1px solid ${BORDER}`, padding:4, marginTop:26, borderRadius:100, boxShadow:CARD }}>
-              {[['residential','Residential'],['commercial','Commercial']].map(([k,label])=>{
-                const active = tab===k
-                return (<button key={k} onClick={()=>setTab(k)} style={{ background: active ? NAVY : 'transparent', color: active ? WHITE : MUTED, border:'none', padding:'11px 30px', fontSize:13, fontWeight:700, fontFamily:'inherit', cursor:'pointer', letterSpacing:'0.5px', transition:'all 0.25s ease', borderRadius:100 }}>{label}</button>)
-              })}
-            </div>
-            <div style={{ marginTop:28, position:'relative', borderRadius:RADIUS, overflow:'hidden', boxShadow:CARD }}>
-              <img src="/photos/aerial-craftsmanship.jpg" alt="LD Roofing workmanship, aerial view" loading="lazy" style={{ width:'100%', height:270, objectFit:'cover', display:'block' }}/>
-              <div style={{ position:'absolute', inset:0, background:`linear-gradient(to top, rgba(15,31,75,0.6), transparent 55%)` }}/>
-              <div style={{ position:'absolute', left:22, bottom:16, color:WHITE, fontFamily:"'Barlow Condensed',sans-serif", fontWeight:800, textTransform:'uppercase', letterSpacing:'0.5px', fontSize:19 }}>500+ Roofs & Counting</div>
-            </div>
-            <button onClick={openSchedule} style={{ ...BTN, borderRadius:RADIUS, marginTop:24 }} onMouseOver={e=>e.currentTarget.style.background=ORANGE2} onMouseOut={e=>e.currentTarget.style.background=ORANGE}>Schedule Free Inspection</button>
-          </div>
-
-          {/* Right: big-numbered service list */}
-          <div key={tab} style={{ borderTop:`2px solid ${NAVY}` }}>
-            {list.map((s,i)=>(
-              <Link key={s.slug} to={`/services/${s.slug}`} className="ld-svc-row"
-                style={{ display:'flex', gap:24, alignItems:'center', padding:'23px 12px', borderBottom:`1px solid ${BORDER}`, textDecoration:'none', transition:'background 0.2s ease, padding 0.2s ease', animation:`fadeUp 0.5s ${i*45}ms ease both` }}
-                onMouseOver={e=>{ e.currentTarget.style.background=WHITE; e.currentTarget.style.paddingLeft='22px'; e.currentTarget.style.paddingRight='22px' }}
-                onMouseOut={e=>{ e.currentTarget.style.background='transparent'; e.currentTarget.style.paddingLeft='12px'; e.currentTarget.style.paddingRight='12px' }}>
-                <span style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:36, fontWeight:800, color:ORANGE, lineHeight:1, minWidth:48 }}>{String(i+1).padStart(2,'0')}</span>
-                <div style={{ flex:1 }}>
-                  <h3 style={{ fontFamily:"'Source Serif 4',serif", fontSize:19, color:NAVY, marginBottom:4, lineHeight:1.25 }}>{s.title}</h3>
-                  <p style={{ fontSize:13.5, color:MUTED, lineHeight:1.6 }}>{s.short}</p>
-                </div>
-                <span style={{ fontSize:20, color:ORANGE, fontWeight:700, flexShrink:0 }}>→</span>
-              </Link>
-            ))}
-            <div style={{ marginTop:26 }}>
-              <Link to="/services" style={{ fontSize:14, fontWeight:700, color:NAVY, textDecoration:'none' }}>View all roofing services →</Link>
-            </div>
-          </div>
-        </div>
-      </div>
-      <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@media(max-width:900px){.ld-svc-wrap{grid-template-columns:1fr!important;gap:40px!important}}`}</style>
-    </section>
-  )
-}
-
-// ─── Roof Types — visual image mosaic (replaces the old sidebar selector) ────
-export function RoofTypesSection() {
-  const [ref, shown] = useReveal(0.08)
-  return (
-    <section id="roof-types" ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:`linear-gradient(180deg, ${NAVY} 0%, ${DARK} 100%)`, padding:'104px 48px', position:'relative', overflow:'hidden' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto', position:'relative' }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', flexWrap:'wrap', gap:20, marginBottom:44 }}>
-          <Kicker label="Roof Types We Install" title={<span style={{ color:WHITE }}>Every type of roof.<br/>Every budget.</span>} light
-            sub="From asphalt shingle to standing seam metal and commercial flat systems, we install the right roof for your property and your wallet." />
-          <Link to="/roof-types" style={{ fontSize:13, fontWeight:700, color:ORANGE, textDecoration:'none', letterSpacing:'0.5px', whiteSpace:'nowrap', paddingBottom:8 }}>Compare all materials →</Link>
-        </div>
-
-        <div className="ld-rt-mosaic" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:14 }}>
-          {ROOF_TYPES.map((rt, i) => (
-            <Link key={rt.slug} to={`/roof-types/${rt.slug}`}
-              className="ld-rt-card"
-              style={{ position:'relative', display:'block', overflow:'hidden', borderRadius:RADIUS, textDecoration:'none', minHeight: i===0 ? 0 : 260, gridColumn: i===0 ? 'span 2' : 'span 1', gridRow: i===0 ? 'span 2' : 'span 1', background:NAVY }}>
-              <img src={rt.img} alt={`${rt.name} roofing`} loading="lazy"
-                style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', transition:'transform 0.7s ease' }}
-                onError={e=>{ e.target.style.display='none'; e.target.parentElement.style.background=`linear-gradient(135deg, ${NAVY}, ${DARK})` }}/>
-              <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(6,12,32,0.9) 0%, rgba(6,12,32,0.15) 55%, transparent 100%)' }}/>
-              <div style={{ position:'absolute', top:14, left:14, background:`${ORANGE}`, color:WHITE, fontSize:9.5, fontWeight:700, letterSpacing:'1.5px', textTransform:'uppercase', padding:'5px 10px', borderRadius:3 }}>{rt.tag}</div>
-              <div style={{ position:'absolute', left:0, right:0, bottom:0, padding: i===0 ? '30px 30px' : '20px 20px' }}>
-                <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize: i===0 ? 'clamp(28px,3vw,40px)' : 22, fontWeight:800, color:WHITE, textTransform:'uppercase', letterSpacing:'-0.3px', lineHeight:1, marginBottom:8 }}>{rt.name}</div>
-                <div style={{ display:'flex', alignItems:'center', gap:10, fontSize:12, color:'rgba(255,255,255,0.75)' }}>
-                  <span style={{ color:ORANGE, fontWeight:700 }}>{rt.life}</span>
-                  <span style={{ opacity:0.5 }}>·</span>
-                  <span className="ld-rt-cta" style={{ fontWeight:700, letterSpacing:'0.5px' }}>Learn more →</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </div>
-      <style>{`
-        .ld-rt-card:hover img{transform:scale(1.07)}
-        @media(max-width:900px){.ld-rt-mosaic{grid-template-columns:repeat(2,1fr)!important}.ld-rt-card{grid-column:span 1!important;grid-row:span 1!important;min-height:220px!important}}
-        @media(max-width:520px){.ld-rt-mosaic{grid-template-columns:1fr!important}}
-      `}</style>
-    </section>
-  )
-}
-
-export function Divisions() {
-  const [ref, shown] = useReveal(0.1)
-  const teams = [
-    { city:'Houston', accent:NAVY,   name:'Lane & Dana Pauly',   title:'Houston Division', desc:'Lane and Dana founded LD Roofing to be the company they would want working on their own home. Lane personally oversees every Houston job, from the first inspection to the final walkthrough.', img:laneFamilyImg, phone:PHONE_HOUSTON },
-    { city:'Dallas',  accent:ORANGE, name:'Robert & Loren Wolf', title:'Dallas Division',  desc:'Robert and Loren Wolf bring the same family-first values to DFW. Their team handles both residential and commercial roofing, and they have built their name on communication and clean, lasting work.', img:wolfFamilyImg, phone:PHONE_DALLAS },
-  ]
-  return (
-    <section ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:WHITE, padding:'104px 48px' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto' }}>
-        <Kicker center label="Our Teams" title="Two families. One standard." sub="You get the real owners, not a call center. Lane and Robert stand behind every job." />
-        <div className="ld-div" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:28, marginTop:56 }}>
-          {teams.map((d,i)=>(
-            <div key={i} style={{ background:WHITE, borderRadius:RADIUS, overflow:'hidden', boxShadow:CARD }}>
-              <div style={{ position:'relative', height:340, overflow:'hidden' }}>
-                <img src={d.img} alt={`${d.name}, ${d.title}`} style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center top', transition:'transform 0.7s ease' }}
-                  onMouseOver={e=>e.target.style.transform='scale(1.05)'} onMouseOut={e=>e.target.style.transform='scale(1)'}/>
-                <div style={{ position:'absolute', bottom:0, left:0, right:0, height:120, background:'linear-gradient(to top, rgba(0,0,0,0.65), transparent)' }}/>
-                <div style={{ position:'absolute', bottom:18, left:22, fontSize:10, fontWeight:700, letterSpacing:'3px', textTransform:'uppercase', color:WHITE, background:d.accent, padding:'6px 14px', borderRadius:3 }}>{d.city} Division</div>
-              </div>
-              <div style={{ padding:'32px 34px' }}>
-                <div style={{ fontFamily:"'Source Serif 4',serif", fontSize:23, color:NAVY, marginBottom:4 }}>{d.name}</div>
-                <div style={{ fontSize:11, fontWeight:700, letterSpacing:'2px', textTransform:'uppercase', color:MUTED, marginBottom:18 }}>{d.title}</div>
-                <p style={{ fontSize:14.5, color:MUTED, lineHeight:1.85, marginBottom:24 }}>{d.desc}</p>
-                <a href={`tel:${d.phone}`} style={{ fontSize:15, fontWeight:700, color:NAVY, textDecoration:'none' }}
-                  onMouseOver={e=>e.currentTarget.style.color=ORANGE} onMouseOut={e=>e.currentTarget.style.color=NAVY}>{d.phone} →</a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <style>{`@media(max-width:768px){.ld-div{grid-template-columns:1fr!important}}`}</style>
-    </section>
-  )
-}
-
-// ─── Gallery — mosaic (first tile large) ─────────────────────────────────────
-export function Gallery() {
-  const [ref, shown] = useReveal(0.08)
-  return (
-    <section ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:DARK, padding:'96px 48px' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto' }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:36, flexWrap:'wrap', gap:16 }}>
-          <Kicker label="Portfolio" title={<span style={{ color:WHITE }}>Recent projects</span>} light />
-          <p style={{ fontSize:13, color:'rgba(255,255,255,0.4)', maxWidth:300, textAlign:'right', lineHeight:1.7 }}>Real drone shots of residential and commercial jobs across Houston and Dallas.</p>
-        </div>
-        <div className="ld-gal" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gridAutoRows:'clamp(150px,15vw,230px)', gap:12 }}>
-          {GALLERY.map((g,i)=>(
-            <div key={i} className="ld-gal-cell" style={{ position:'relative', overflow:'hidden', borderRadius:6, gridColumn: i===0 ? 'span 2' : 'span 1', gridRow: i===0 ? 'span 2' : 'span 1' }}>
-              <img src={g.src} alt={g.label} loading="lazy" style={{ width:'100%', height:'100%', objectFit:'cover', transition:'transform 0.7s ease', display:'block' }}
-                onMouseOver={e=>e.target.style.transform='scale(1.06)'} onMouseOut={e=>e.target.style.transform='scale(1)'}/>
-              <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 50%)' }}/>
-              <div style={{ position:'absolute', bottom:16, left:16, fontSize:12, fontWeight:600, color:WHITE, letterSpacing:'0.3px' }}>{g.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <style>{`@media(max-width:768px){.ld-gal{grid-template-columns:repeat(2,1fr)!important}.ld-gal-cell{grid-column:span 1!important;grid-row:span 1!important;aspect-ratio:4/3!important}}`}</style>
-    </section>
-  )
-}
-
-export function ProcessSection() {
-  const { openSchedule } = useModals()
-  const [ref, shown] = useReveal(0.1)
-  return (
-    <section id="process" ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:NAVY, padding:'104px 48px' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto' }}>
-        <div style={{ display:'grid', gridTemplateColumns:'0.85fr 1.15fr', gap:80, alignItems:'start' }} className="ld-proc">
-          <div>
-            <Kicker label="How It Works" title={<span style={{ color:WHITE }}>Our 4-step process</span>} light
-              sub="Every step is built to keep your roofing project transparent, easy, and low-stress." />
-            <button onClick={openSchedule} style={{ ...BTN, padding:'16px 30px', borderRadius:RADIUS, marginTop:36 }} onMouseOver={e=>e.currentTarget.style.background=ORANGE2} onMouseOut={e=>e.currentTarget.style.background=ORANGE}>Start with a Free Inspection</button>
-          </div>
-          <div>
-            {PROCESS.map((p,i)=>(
-              <div key={i} style={{ display:'flex', gap:28, paddingBottom:28, borderBottom:i<PROCESS.length-1?'1px solid rgba(255,255,255,0.1)':'none', marginBottom:i<PROCESS.length-1?28:0 }}>
-                <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:34, fontWeight:800, color:ORANGE, lineHeight:1, minWidth:44 }}>{p.n}</div>
-                <div>
-                  <div style={{ fontSize:17, fontWeight:700, color:WHITE, marginBottom:6, fontFamily:"'Source Serif 4',serif" }}>{p.title}</div>
-                  <div style={{ fontSize:14.5, color:'rgba(255,255,255,0.55)', lineHeight:1.75 }}>{p.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <style>{`@media(max-width:768px){.ld-proc{grid-template-columns:1fr!important;gap:44px!important}}`}</style>
-    </section>
-  )
-}
-
-function GoogleG() {
-  return (
-    <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z"/>
       <path fill="#34A853" d="M24 46c5.94 0 10.92-1.97 14.56-5.33l-7.11-5.52c-1.97 1.32-4.49 2.1-7.45 2.1-5.73 0-10.58-3.87-12.31-9.07H4.34v5.7C7.96 41.07 15.4 46 24 46z"/>
       <path fill="#FBBC05" d="M11.69 28.18C11.25 26.86 11 25.45 11 24s.25-2.86.69-4.18v-5.7H4.34C2.85 17.09 2 20.45 2 24s.85 6.91 2.34 9.88l7.35-5.7z"/>
@@ -330,140 +75,612 @@ function GoogleG() {
     </svg>
   )
 }
-
-export function ReviewsSection() {
-  const [ref, shown] = useReveal(0.08)
-  const featured = REVIEWS[0]
-  const rest = REVIEWS.slice(1)
+function Heading({ label, children, lede, light = false, style }) {
   return (
-    <section id="reviews" ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:OFF, padding:'104px 48px' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto' }}>
-        <Kicker label="Testimonials" title="Don't just take our word for it." sub="A 5.0-star reputation across 71 Google reviews, earned one honest job at a time." />
+    <div style={style}>
+      {label && <div className="ld-label">{label}</div>}
+      <h2 className="ld-h2" style={light ? { color:WHITE } : undefined}>{children}</h2>
+      {lede && <p className="ld-lede" style={light ? { color:'rgba(255,255,255,0.72)' } : undefined}>{lede}</p>}
+    </div>
+  )
+}
 
-        <div className="ld-rev-top" style={{ display:'grid', gridTemplateColumns:'1.45fr 1fr', gap:24, margin:'48px 0 20px', alignItems:'stretch' }}>
-          {/* Featured quote */}
-          <div style={{ background:NAVY, color:WHITE, borderRadius:RADIUS, padding:'46px 46px', position:'relative', overflow:'hidden' }}>
-            <div style={{ position:'absolute', top:-24, right:28, fontSize:170, lineHeight:1, color:ORANGE, opacity:0.16, fontFamily:"'Source Serif 4',serif" }}>”</div>
-            <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:ORANGE }}/>
-            <div style={{ position:'relative' }}>
-              <Stars/>
-              <p style={{ fontFamily:"'Source Serif 4',serif", fontSize:'clamp(20px,2.3vw,27px)', lineHeight:1.5, margin:'20px 0 28px' }}>{featured.text}</p>
-              <div style={{ fontSize:15, fontWeight:700 }}>{featured.name}</div>
-              <div style={{ fontSize:12.5, color:'rgba(255,255,255,0.55)', marginTop:2 }}>{featured.role}</div>
+// ─── Hero ────────────────────────────────────────────────────────────────────
+const HERO_SLIDES = [
+  { src:'/photos/hero-roof-1.jpg', alt:'New shingle roof with dormers on a two-story home, photographed from our drone', pos:'60% 50%' },
+  { src:'/photos/hero-roof-2.jpg', alt:'New hip roof on a single-story ranch home, photographed from our drone', pos:'50% 60%' },
+  { src:'/photos/hero-roof-3.jpg', alt:'Finished charcoal roof replacement on a courtyard ranch home', pos:'50% 50%' },
+]
+
+export function Hero() {
+  const { openSchedule } = useModals()
+  const { team } = useMetro()
+  const [slide, setSlide] = useState(0)
+  const [more, setMore] = useState(false)      // load slides 2 and 3 after first paint
+  const [auto, setAuto] = useState(true)
+  useEffect(() => { const t = setTimeout(() => setMore(true), 2500); return () => clearTimeout(t) }, [])
+  useEffect(() => {
+    if (!auto || !more) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setSlide(s => (s + 1) % HERO_SLIDES.length), 7500)
+    return () => clearInterval(t)
+  }, [auto, more])
+
+  return (
+    <section className="ld-hero">
+      {HERO_SLIDES.map((s, i) => (i === 0 || more) && (
+        <img key={s.src} src={s.src} alt={i === slide ? s.alt : ''} className={`ld-hero-img ${i === slide ? 'is-on' : ''}`}
+          style={{ objectPosition:s.pos }} fetchpriority={i === 0 ? 'high' : undefined} />
+      ))}
+      {/* Neutral shadow only where the words sit, so the photo keeps its true color */}
+      <div style={{ position:'absolute', inset:0, background:'linear-gradient(98deg, rgba(10,12,16,0.80) 0%, rgba(10,12,16,0.55) 34%, rgba(10,12,16,0.12) 66%, rgba(10,12,16,0) 100%)' }}/>
+      <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(10,12,16,0.55) 0%, rgba(10,12,16,0) 30%)' }}/>
+
+      <div style={{ position:'relative', maxWidth:1248, margin:'0 auto', padding:'176px 48px 104px', width:'100%' }} className="ld-hero-pad">
+        <div className="ld-hero-grid">
+          <div>
+            <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap', marginBottom:26 }}>
+              <span style={{ fontSize:13.5, fontWeight:600, color:'rgba(255,255,255,0.85)' }}>I’m near</span>
+              <MetroSwitch/>
             </div>
+            <h1 style={{ fontFamily:SERIF, fontWeight:600, fontSize:'clamp(42px,5.6vw,78px)', color:WHITE, lineHeight:1.02, letterSpacing:'-0.025em', marginBottom:24, textShadow:'0 2px 30px rgba(0,0,0,0.35)' }}>
+              Honest roofing from <em style={{ fontWeight:400 }}>two Texas families.</em>
+            </h1>
+            <p style={{ fontSize:18, color:'rgba(255,255,255,0.92)', lineHeight:1.7, marginBottom:34, maxWidth:520, textShadow:'0 1px 16px rgba(0,0,0,0.5)' }}>
+              {team.hero} Free inspections, straight answers, and roofs built for Texas hail and heat.
+            </p>
+            <div style={{ display:'flex', gap:12, flexWrap:'wrap', marginBottom:34 }}>
+              <button type="button" className="ld-pill ld-pill--orange" onClick={openSchedule}>Book a free inspection <Arrow/></button>
+              <a className="ld-pill ld-pill--glass" href={`tel:${team.phone}`}><PhoneIcon/> Call {team.first} {team.phone}</a>
+            </div>
+            <a href="https://www.google.com/search?q=LD+Roofing+%26+Exteriors+reviews" target="_blank" rel="noreferrer"
+              style={{ display:'inline-flex', alignItems:'center', gap:10, flexWrap:'wrap', textDecoration:'none', fontSize:14, color:'rgba(255,255,255,0.9)' }}>
+              <span style={{ display:'inline-flex', background:WHITE, borderRadius:'50%', padding:5 }}><GoogleG size={16}/></span>
+              <strong style={{ color:WHITE }}>{RATING.value}</strong><Stars/>
+              <span>{RATING.count} Google reviews</span>
+              <span style={{ opacity:0.5 }}>·</span><span>BBB A+</span>
+              <span style={{ opacity:0.5 }}>·</span><span>Fully insured</span>
+            </a>
           </div>
-          {/* Rating panel */}
-          <div style={{ background:WHITE, borderRadius:RADIUS, boxShadow:CARD, padding:'40px 32px', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', textAlign:'center' }}>
-            <GoogleG/>
-            <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:74, fontWeight:800, color:NAVY, lineHeight:0.9, marginTop:10 }}>5.0</div>
-            <div style={{ marginTop:6 }}><Stars/></div>
-            <div style={{ fontSize:13, color:MUTED, marginTop:10 }}>Based on <strong style={{ color:NAVY }}>{RATING.count}</strong> Google reviews</div>
-            <a href="https://www.google.com/search?q=LD+Roofing+%26+Exteriors+reviews" target="_blank" rel="noreferrer" style={{ marginTop:18, fontSize:13, fontWeight:700, color:ORANGE, textDecoration:'none' }}>Read them on Google →</a>
-          </div>
-        </div>
-
-        {/* Remaining reviews */}
-        <div className="ld-rev-grid" style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:20 }}>
-          {rest.map((r,i)=>(<ReviewCard key={i} r={r} accent={i%2?ORANGE:NAVY}/>))}
+          <RoofCheck/>
         </div>
       </div>
-      <style>{`@media(max-width:900px){.ld-rev-top{grid-template-columns:1fr!important}.ld-rev-grid{grid-template-columns:repeat(2,1fr)!important}}@media(max-width:560px){.ld-rev-grid{grid-template-columns:1fr!important}}`}</style>
+
+      <div style={{ position:'absolute', left:0, right:0, bottom:26, display:'flex', justifyContent:'center', alignItems:'center', gap:8 }}>
+        {HERO_SLIDES.map((s, i) => (
+          <button key={i} type="button" className="ld-dot" aria-label={`Show photo ${i + 1} of ${HERO_SLIDES.length}`} aria-current={i === slide}
+            onClick={() => { setMore(true); setSlide(i); setAuto(false) }}/>
+        ))}
+      </div>
+      <style>{`@media(max-width:768px){.ld-hero-pad{padding:150px 20px 84px!important}}`}</style>
     </section>
   )
 }
-function ReviewCard({ r, accent }) {
+
+// ─── Roof check: pick your situation, get a straight answer, book ────────────
+const SITUATIONS = [
+  { key:'leak', label:'It’s leaking', service:'Roof Leak Repair',
+    advice:'Most leaks start at flashing, a pipe boot, or a valley, and most can be repaired without replacing the roof. We find the real entry point first, then fix that.' },
+  { key:'storm', label:'A storm just came through', service:'Storm & Hail Damage',
+    advice:'Hail and wind damage is often invisible from the ground. We document it with photos so you know whether an insurance claim makes sense before you file one.' },
+  { key:'old', label:'It’s getting old', service:'Free Roof Inspection',
+    advice:'Age alone does not mean you need a new roof. We will tell you honestly how the roof is holding up and whether a repair would buy you more time.' },
+  { key:'sale', label:'I’m buying or selling', service:'Free Roof Inspection',
+    advice:'A photo-documented inspection before closing shows both sides exactly where the roof stands, so nobody is guessing at the table.' },
+  { key:'commercial', label:'It’s a commercial property', service:'Commercial Roofing',
+    advice:'Flat and low-slope roofs fail differently than shingles. We install and repair TPO, modified bitumen, rubber, and metal systems.' },
+]
+
+function RoofCheck() {
+  const { team } = useMetro()
+  const [pick, setPick] = useState(null)
+  const [form, setForm] = useState({ name:'', email:'', address:'' })
+  const [sent, setSent] = useState(false)
+  const set = k => e => setForm(f => ({ ...f, [k]:e.target.value }))
+  const ready = form.name.trim() && form.email.trim()
+  const submit = e => {
+    e.preventDefault()
+    if (!ready) return
+    const body = [`Name: ${form.name}`, `Email: ${form.email}`, `Address: ${form.address}`, `Area: ${team.area}`, `Situation: ${pick.label}`, `Service: ${pick.service}`].join('\n')
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Free Roof Inspection Request')}&body=${encodeURIComponent(body)}`
+    setSent(true)
+  }
+
   return (
-    <div style={{ background:WHITE, padding:'26px 24px', borderRadius:RADIUS, boxShadow:CARD, height:'100%', boxSizing:'border-box' }}>
-      <Stars/>
-      <p style={{ fontSize:14, color:DARK, lineHeight:1.75, margin:'14px 0 18px', fontFamily:"'Source Serif 4',serif", fontStyle:'italic' }}>{r.text}</p>
-      <div style={{ borderTop:`1px solid ${BORDER}`, paddingTop:16, display:'flex', alignItems:'center', gap:11 }}>
-        <div style={{ width:34, height:34, borderRadius:'50%', background:accent, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-          <span style={{ fontSize:13, fontWeight:700, color:WHITE }}>{r.name[0]}</span>
+    <div className="ld-check">
+      {sent ? (
+        <div style={{ textAlign:'center', padding:'28px 8px' }}>
+          <div style={{ width:54, height:54, borderRadius:'50%', background:OFF, color:ORANGE, display:'inline-flex', alignItems:'center', justifyContent:'center', marginBottom:16 }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </div>
+          <div style={{ fontFamily:SERIF, fontSize:24, color:NAVY, marginBottom:8 }}>Request sent</div>
+          <p style={{ fontSize:15, color:INK, lineHeight:1.65 }}>{team.first} or someone on the {team.label} team will be in touch within 24 hours to set up your free inspection.</p>
         </div>
+      ) : !pick ? (
+        <>
+          <div style={{ fontSize:13.5, fontWeight:600, color:ORANGE, marginBottom:8 }}>Start here</div>
+          <div style={{ fontFamily:SERIF, fontSize:26, lineHeight:1.15, color:NAVY, marginBottom:18, letterSpacing:'-0.01em' }}>What’s going on with your roof?</div>
+          {SITUATIONS.map(s => (
+            <button key={s.key} type="button" className="ld-opt" onClick={() => setPick(s)}>{s.label}<Arrow/></button>
+          ))}
+          <p style={{ fontSize:13, color:MUTED, marginTop:10 }}>Pick one for a straight answer. No sales pitch.</p>
+        </>
+      ) : (
+        <form onSubmit={submit}>
+          <button type="button" onClick={() => setPick(null)} style={{ display:'inline-flex', alignItems:'center', gap:6, background:'none', border:'none', padding:0, font:"600 13.5px 'Barlow',sans-serif", color:MUTED, cursor:'pointer', marginBottom:12 }}>
+            <Arrow size={14} dir="left"/> Back
+          </button>
+          <div style={{ fontFamily:SERIF, fontSize:24, lineHeight:1.15, color:NAVY, marginBottom:12 }}>{pick.label}</div>
+          <p style={{ fontSize:14.5, color:INK, lineHeight:1.65, background:OFF, borderRadius:14, padding:'14px 16px', marginBottom:16 }}>{pick.advice}</p>
+          <input className="ld-field" placeholder="Full name" autoComplete="name" aria-label="Full name" value={form.name} onChange={set('name')}/>
+          <input className="ld-field" type="email" placeholder="Email address" autoComplete="email" aria-label="Email address" value={form.email} onChange={set('email')}/>
+          <input className="ld-field" placeholder="Property address (optional)" autoComplete="street-address" aria-label="Property address" value={form.address} onChange={set('address')}/>
+          <button type="submit" className="ld-pill ld-pill--orange" disabled={!ready} style={{ width:'100%', marginTop:4, opacity: ready ? 1 : 0.55, cursor: ready ? 'pointer' : 'not-allowed' }}>Request my free inspection <Arrow/></button>
+          <p style={{ fontSize:13, color:MUTED, marginTop:12, textAlign:'center' }}>Or call {team.first} at <a href={`tel:${team.phone}`} style={{ color:NAVY, fontWeight:600, textDecoration:'none' }}>{team.phone}</a></p>
+        </form>
+      )}
+    </div>
+  )
+}
+
+// ─── Numbers ─────────────────────────────────────────────────────────────────
+export function StatsStrip() {
+  return (
+    <section className="ld-sec" style={{ background:WHITE, paddingTop:72, paddingBottom:72 }}>
+      <div className="ld-wrap ld-stats">
+        {STATS.map((s, i) => (
+          <div key={i} className="ld-stat">
+            <div style={{ fontFamily:SERIF, fontSize:'clamp(40px,4.6vw,60px)', fontWeight:600, color:NAVY, lineHeight:1, letterSpacing:'-0.02em' }}>
+              <Counter to={s.num} suffix={s.suffix}/>
+            </div>
+            <div style={{ fontSize:14.5, color:INK, marginTop:10 }}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ─── Before / after: drag to compare a real job ──────────────────────────────
+export function BeforeAfter() {
+  const [ref, shown] = useReveal(0.3)
+  const [pos, setPos] = useState(50)
+  const box = useRef(null)
+  const dragging = useRef(false)
+  const touched = useRef(false)
+  const place = clientX => {
+    const r = box.current.getBoundingClientRect()
+    setPos(Math.max(2, Math.min(98, ((clientX - r.left) / r.width) * 100)))
+  }
+  // A short sweep the first time it scrolls into view, so it reads as draggable.
+  useEffect(() => {
+    if (!shown || touched.current) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const start = performance.now()
+    let raf
+    const tick = now => {
+      if (touched.current) return
+      const t = Math.min((now - start) / 1600, 1)
+      setPos(50 + Math.sin(t * Math.PI * 2) * 16 * (1 - t * 0.35))
+      if (t < 1) raf = requestAnimationFrame(tick); else setPos(50)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [shown])
+
+  return (
+    <section ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:OFF }}>
+      <div className="ld-wrap ld-ba-grid">
         <div>
-          <div style={{ fontSize:13, fontWeight:700, color:NAVY }}>{r.name}</div>
-          <div style={{ fontSize:11, color:MUTED, marginTop:1 }}>{r.role}</div>
+          <Heading label="Before and after" lede="We photographed this roof from our drone on June 22: an aging roof with worn valleys. Two days later it had a new one. Drag the handle to see the difference.">
+            Same house. <em>Two days apart.</em>
+          </Heading>
+          <p style={{ fontSize:14, color:MUTED, marginTop:22 }}>Both photos are ours. Nothing here is stock.</p>
         </div>
+        <div ref={box} className="ld-ba"
+          onPointerDown={e => { touched.current = true; dragging.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); place(e.clientX) }}
+          onPointerMove={e => { if (dragging.current) place(e.clientX) }}
+          onPointerUp={() => { dragging.current = false }} onPointerCancel={() => { dragging.current = false }}>
+          <img src="/photos/compare-after.jpg" alt="The same home after LD Roofing replaced the roof" loading="lazy"/>
+          <img src="/photos/compare-before.jpg" alt="An aging roof with worn valleys before replacement" loading="lazy" style={{ clipPath:`inset(0 ${100 - pos}% 0 0)` }}/>
+          <span className="ld-ba-tag" style={{ left:16 }}>Before</span>
+          <span className="ld-ba-tag" style={{ right:16 }}>After</span>
+          <div className="ld-ba-handle" style={{ left:`${pos}%` }}>
+            <button type="button" className="ld-ba-knob" role="slider" aria-label="Compare before and after" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pos)}
+              onKeyDown={e => {
+                if (e.key === 'ArrowLeft') { touched.current = true; setPos(p => Math.max(2, p - 4)) }
+                if (e.key === 'ArrowRight') { touched.current = true; setPos(p => Math.min(98, p + 4)) }
+              }}>
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 5l-4 5 4 5M13 5l4 5-4 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── Services: a list that previews as you move through it ───────────────────
+const SERVICE_PICKS = [
+  ['roof-replacement', '/photos/work-courtyard.jpg'],
+  ['roof-repair', '/photos/work-ridge-detail.jpg'],
+  ['roof-leak-repair', '/photos/compare-before.jpg'],
+  ['storm-damage-repair', '/photos/work-hip-ranch.jpg'],
+  ['insurance-claims', '/photos/work-dormers.jpg'],
+  ['roof-inspection', '/photos/work-estate-roof.jpg'],
+  ['commercial-roofing', '/photos/gallery-commercial-flat-dfw.jpg'],
+]
+export function ServicesSection() {
+  const [ref, shown] = useReveal(0.08)
+  const [active, setActive] = useState(0)
+  const list = SERVICE_PICKS.map(([slug, img]) => ({ ...SERVICES.find(s => s.slug === slug), img })).filter(s => s.slug)
+  const cur = list[active]
+  return (
+    <section id="services" ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:WHITE }}>
+      <div className="ld-wrap ld-svc-grid">
+        <div>
+          <Heading label="What we do" lede="From a single leak to a full replacement, on homes and commercial buildings.">
+            One crew for <em>the whole roof.</em>
+          </Heading>
+          <div className="ld-svc-list has-active" style={{ marginTop:36, borderTop:`1px solid ${NAVY}` }}>
+            {list.map((s, i) => (
+              <Link key={s.slug} to={`/services/${s.slug}`} className={`ld-svc-row ${i === active ? 'is-active' : ''}`}
+                onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
+                <div><h3>{s.title}</h3><p>{s.short}</p></div>
+                <Arrow size={22}/>
+              </Link>
+            ))}
+          </div>
+          <Link to="/services" className="ld-pill ld-pill--line" style={{ marginTop:28 }}>All roofing services <Arrow/></Link>
+        </div>
+        <div className="ld-svc-preview" aria-hidden="true">
+          <div style={{ position:'relative', borderRadius:24, overflow:'hidden', aspectRatio:'4/5', background:OFF }}>
+            {list.map((s, i) => (
+              <img key={s.slug} src={s.img} alt="" loading="lazy"
+                style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', opacity: i === active ? 1 : 0, transform: i === active ? 'scale(1)' : 'scale(1.04)', transition:'opacity .5s ease, transform .9s ease' }}/>
+            ))}
+          </div>
+          <div key={cur.slug} className="ld-quote" style={{ marginTop:20 }}>
+            <div style={{ fontFamily:SERIF, fontSize:22, color:NAVY, marginBottom:6 }}>{cur.title}</div>
+            <p style={{ fontSize:15.5, color:INK, lineHeight:1.7 }}>{cur.short}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── A video clip in a frame small enough to stay sharp ──────────────────────
+function Clip({ src, poster, label }) {
+  const v = useRef(null)
+  const [playing, setPlaying] = useState(false)
+  const [prog, setProg] = useState(0)
+  useEffect(() => {
+    const el = v.current
+    if (!el) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) el.play().catch(() => {}); else el.pause()
+    }, { threshold:0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const toggle = () => { const el = v.current; if (!el) return; if (el.paused) el.play().catch(() => {}); else el.pause() }
+  const seek = e => {
+    const el = v.current
+    if (!el || !el.duration) return
+    const r = e.currentTarget.getBoundingClientRect()
+    el.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * el.duration
+  }
+  return (
+    <div className="ld-clip">
+      <video ref={v} muted loop playsInline preload="none" poster={poster} aria-label={label}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onTimeUpdate={e => setProg(e.currentTarget.duration ? (e.currentTarget.currentTime / e.currentTarget.duration) * 100 : 0)}
+        onClick={toggle} style={{ cursor:'pointer' }}>
+        <source src={src} type="video/mp4"/>
+      </video>
+      <div className="ld-clip-bar">
+        <button type="button" className="ld-clip-btn" onClick={toggle} aria-label={playing ? 'Pause video' : 'Play video'}>
+          {playing
+            ? <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+            : <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg>}
+        </button>
+        <div className="ld-clip-track" onClick={seek} role="presentation"><i><b style={{ width:`${prog}%` }}/></i></div>
       </div>
     </div>
   )
 }
 
-export function ServiceAreasSection() {
-  const { openCall } = useModals()
-  const [ref, shown] = useReveal(0.1)
-  const houstonMap = 'https://www.google.com/maps?q=Houston,TX&t=&z=8&ie=UTF8&iwloc=&output=embed'
-  const dallasMap  = 'https://www.google.com/maps?q=Dallas,TX&t=&z=8&ie=UTF8&iwloc=&output=embed'
-  const metros = [
-    { city:'Houston', accent:NAVY, src:houstonMap, hub:'Houston, TX', cities:citiesByMetro('houston') },
-    { city:'Dallas',  accent:ORANGE, src:dallasMap, hub:'Dallas-Fort Worth, TX', cities:citiesByMetro('dallas') },
-  ]
+export function FilmSection() {
+  const [ref, shown] = useReveal(0.15)
+  const { openSchedule } = useModals()
   return (
-    <section id="service-areas" ref={ref} className={`reveal ${shown?'is-in':''}`} style={{ background:WHITE, padding:'104px 48px' }}>
-      <div style={{ maxWidth:1240, margin:'0 auto' }}>
-        <Kicker center label="Coverage" title="Serving Houston & Dallas"
-          sub={<>We service the greater Houston and Dallas-Fort Worth metros, plus surrounding cities across Texas. <button onClick={openCall} style={{ background:'none', border:'none', color:ORANGE, fontWeight:700, cursor:'pointer', fontFamily:'inherit', fontSize:'inherit', padding:0 }}>Give us a call</button> to discuss your project.</>} />
-        <div className="ld-area" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:28, marginTop:56 }}>
-          {metros.map(m => (
-            <div key={m.city} style={{ borderRadius:RADIUS, overflow:'hidden', background:WHITE, boxShadow:CARD }}>
-              <div style={{ padding:'24px 28px', borderBottom:`1px solid ${BORDER}`, display:'flex', alignItems:'center', gap:14 }}>
-                <div style={{ width:4, height:32, background:m.accent, borderRadius:2 }}/>
-                <div style={{ flex:1 }}>
-                  <h3 style={{ fontFamily:"'Source Serif 4',serif", fontSize:22, color:NAVY, lineHeight:1.2 }}>{m.city} Metro</h3>
-                  <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>Greater metro area & surrounding cities</div>
-                </div>
-                <div style={{ fontSize:11, fontWeight:700, color:m.accent, letterSpacing:'2px', textTransform:'uppercase' }}>Active</div>
+    <div ref={ref} className={`reveal ${shown ? 'is-in' : ''}`} style={{ background:WHITE, paddingBottom:24 }}>
+      <section className="ld-film">
+        <div className="ld-film-grid">
+          <div>
+            <Heading light label="From above" lede="This is real drone footage of a roof we finished. Your inspection comes with photos, so you see exactly what we see without climbing a ladder.">
+              See your roof <em>the way we do.</em>
+            </Heading>
+            <button type="button" className="ld-pill ld-pill--orange" style={{ marginTop:30 }} onClick={openSchedule}>Book a free inspection <Arrow/></button>
+          </div>
+          <Clip src={WORK_VIDEO} poster={WORK_POSTER} label="Drone footage of a finished LD Roofing replacement"/>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+// ─── Roof types: a rail you can drag ─────────────────────────────────────────
+export function RoofTypesSection() {
+  const [ref, shown] = useReveal(0.08)
+  const rail = useRef(null)
+  const drag = useRef({ on:false, x:0, left:0, moved:false })
+  const nudge = dir => rail.current?.scrollBy({ left: dir * Math.min(640, rail.current.clientWidth * 0.8), behavior:'smooth' })
+  const down = e => {
+    if (e.pointerType !== 'mouse') return
+    drag.current = { on:true, x:e.clientX, left:rail.current.scrollLeft, moved:false }
+  }
+  const move = e => {
+    const d = drag.current
+    if (!d.on) return
+    const dx = e.clientX - d.x
+    if (Math.abs(dx) > 6) { d.moved = true; rail.current.classList.add('is-drag') }
+    rail.current.scrollLeft = d.left - dx
+  }
+  const up = () => { drag.current.on = false; rail.current?.classList.remove('is-drag') }
+  return (
+    <section id="roof-types" ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:WHITE, overflow:'hidden' }}>
+      <div className="ld-wrap">
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', gap:24, flexWrap:'wrap', marginBottom:36 }}>
+          <Heading label="Roof types" lede="Shingle, metal, tile, and flat systems. Drag through them, then open one to see how long it lasts and where it works best.">
+            The right roof <em>for your house.</em>
+          </Heading>
+          <div style={{ display:'flex', gap:10 }}>
+            <button type="button" className="ld-round" aria-label="Previous roof types" onClick={() => nudge(-1)}><Arrow dir="left"/></button>
+            <button type="button" className="ld-round" aria-label="More roof types" onClick={() => nudge(1)}><Arrow/></button>
+          </div>
+        </div>
+        <div ref={rail} className="ld-rail" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}
+          onClickCapture={e => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); drag.current.moved = false } }}>
+          {ROOF_TYPES.map(rt => (
+            <Link key={rt.slug} to={`/roof-types/${rt.slug}`} className="ld-rt" draggable={false}>
+              <img src={rt.img} alt={`${rt.name} roofing`} loading="lazy" draggable={false}/>
+              <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(10,12,16,0.82) 0%, rgba(10,12,16,0.1) 52%, rgba(10,12,16,0) 100%)' }}/>
+              <span style={{ position:'absolute', top:16, left:16, fontSize:12.5, fontWeight:600, color:NAVY, background:'rgba(255,255,255,0.92)', padding:'6px 12px', borderRadius:999 }}>{rt.life}</span>
+              <div style={{ position:'absolute', left:20, right:20, bottom:20 }}>
+                <div style={{ fontFamily:SERIF, fontSize:25, color:WHITE, lineHeight:1.15, marginBottom:6 }}>{rt.name}</div>
+                <div style={{ fontSize:13.5, color:'rgba(255,255,255,0.8)', marginBottom:10 }}>{rt.tag}</div>
+                <span className="ld-rt-more">See details <Arrow size={14}/></span>
               </div>
-              <div style={{ position:'relative', width:'100%', aspectRatio:'16/9', background:OFF, overflow:'hidden' }}>
-                <iframe src={m.src} title={`${m.city} service area map`} width="100%" height="100%" style={{ border:0, position:'absolute', inset:0, width:'100%', height:'100%' }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen/>
-              </div>
-              <div style={{ padding:'24px 28px' }}>
-                <div style={{ fontSize:10, fontWeight:700, letterSpacing:'2px', textTransform:'uppercase', color:MUTED, marginBottom:14 }}>Cities Served</div>
-                <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
-                  {m.cities.map(c=>(<Link key={c.slug} to={`/service-areas/${c.slug}`} style={{ fontSize:12, background:OFF, border:`1px solid ${BORDER}`, padding:'5px 12px', color:DARK, textDecoration:'none', borderRadius:100 }}>{c.name}</Link>))}
-                </div>
-              </div>
-            </div>
+            </Link>
           ))}
         </div>
-        <div style={{ marginTop:32, textAlign:'center' }}>
-          <Link to="/service-areas" style={{ fontSize:14, fontWeight:700, color:NAVY, textDecoration:'none' }}>See all cities & counties we serve →</Link>
-        </div>
       </div>
-      <style>{`@media(max-width:768px){.ld-area{grid-template-columns:1fr!important}}`}</style>
     </section>
   )
 }
 
-export function CTA() {
-  const { openSchedule, openCall } = useModals()
-  const [scrollY, setScrollY] = useState(0)
-  const ref = useRef(null)
-  useEffect(() => {
-    const fn = () => { if (!ref.current) return; setScrollY(ref.current.getBoundingClientRect().top) }
-    fn()
-    window.addEventListener('scroll', fn, { passive:true })
-    return () => window.removeEventListener('scroll', fn)
-  }, [])
+// ─── The two families ────────────────────────────────────────────────────────
+export function Divisions() {
+  const [ref, shown] = useReveal(0.1)
+  const { metro } = useMetro()
+  const order = metro === 'dallas' ? [TEAMS.dallas, TEAMS.houston] : [TEAMS.houston, TEAMS.dallas]
   return (
-    <section ref={ref} style={{ position:'relative', overflow:'hidden', background:NAVY, padding:'120px 48px' }}>
-      <video autoPlay muted loop playsInline poster={HERO_POSTER} aria-hidden="true"
-        style={{ position:'absolute', inset:0, width:'100%', height:'124%', objectFit:'cover', opacity:0.6, transform:`translateY(${scrollY * -0.1}px)`, willChange:'transform' }}>
-        <source src={HERO_VIDEO} type="video/mp4" />
-      </video>
-      {/* Center scrim keeps text readable while the drone footage stays visible */}
-      <div style={{ position:'absolute', inset:0, background:`radial-gradient(130% 130% at 50% 45%, rgba(15,31,75,0.35) 0%, rgba(15,31,75,0.82) 78%)` }}/>
-      <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:ORANGE }}/>
-      <div style={{ position:'relative', maxWidth:740, margin:'0 auto', textAlign:'center' }}>
-        <div style={{ ...eyebrow, marginBottom:20, textShadow:'0 1px 12px rgba(0,0,0,0.5)' }}>Get Started Today</div>
-        <h2 style={{ fontFamily:"'Source Serif 4',serif", fontSize:'clamp(30px,4.5vw,56px)', color:WHITE, lineHeight:1.1, marginBottom:20, textShadow:'0 2px 30px rgba(0,0,0,0.4)' }}>Your roof deserves<br/>a second opinion.</h2>
-        <p style={{ fontSize:16.5, color:'rgba(255,255,255,0.82)', lineHeight:1.8, marginBottom:44, textShadow:'0 1px 16px rgba(0,0,0,0.5)' }}>Free, thorough inspections from a team built on customer service. Schedule yours today.</p>
-        <div style={{ display:'flex', gap:14, justifyContent:'center', flexWrap:'wrap' }}>
-          <button onClick={openSchedule} style={{ ...BTN, padding:'17px 38px', fontSize:14, borderRadius:RADIUS }} onMouseOver={e=>e.currentTarget.style.background=ORANGE2} onMouseOut={e=>e.currentTarget.style.background=ORANGE}>Schedule Free Inspection</button>
-          <button onClick={openCall} style={{ display:'inline-flex', alignItems:'center', gap:8, background:'rgba(255,255,255,0.08)', color:WHITE, border:'1px solid rgba(255,255,255,0.45)', padding:'16px 26px', fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit', borderRadius:RADIUS, transition:'all 0.2s', backdropFilter:'blur(4px)' }}
-            onMouseOver={e=>e.currentTarget.style.background='rgba(255,255,255,0.16)'} onMouseOut={e=>e.currentTarget.style.background='rgba(255,255,255,0.08)'}>↗ Call Us</button>
+    <section ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:OFF }}>
+      <div className="ld-wrap">
+        <Heading label="Who shows up" lede="You deal with an owner, not a call center. These are the people who answer the phone and stand behind the work." style={{ marginBottom:44 }}>
+          Two families. <em>One standard.</em>
+        </Heading>
+        <div className="ld-fam">
+          {order.map(t => (
+            <div key={t.key} className={`ld-fam-card ${t.key === metro ? 'is-near' : ''}`}>
+              <img src={t.img} alt={`${t.names}, ${t.label} division`} loading="lazy"/>
+              <div>
+                <div style={{ fontSize:13.5, fontWeight:600, color:ORANGE, marginBottom:6 }}>{t.label} division</div>
+                <div style={{ fontFamily:SERIF, fontSize:25, color:NAVY, lineHeight:1.15, marginBottom:10 }}>{t.names}</div>
+                <p style={{ fontSize:14.5, color:INK, lineHeight:1.7, marginBottom:18 }}>{t.desc}</p>
+                <a href={`tel:${t.phone}`} className={`ld-pill ${t.key === metro ? 'ld-pill--navy' : 'ld-pill--line'}`} style={{ padding:'12px 20px', fontSize:14.5 }}><PhoneIcon/> Call {t.first} {t.phone}</a>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
+  )
+}
+
+// ─── Recent work: photos you can open, plus a second drone clip ──────────────
+export function Gallery() {
+  const [ref, shown] = useReveal(0.06)
+  const [open, setOpen] = useState(null)
+  const close = useCallback(() => setOpen(null), [])
+  const step = useCallback(d => setOpen(i => (i + d + GALLERY.length) % GALLERY.length), [])
+  useEffect(() => {
+    if (open === null) return
+    const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1) }
+    document.addEventListener('keydown', key)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = prev }
+  }, [open, close, step])
+  return (
+    <section ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:WHITE }}>
+      <div className="ld-wrap">
+        <Heading label="Recent work" lede="Homes and commercial buildings across Houston and Dallas-Fort Worth. Click any photo to see it full size." style={{ marginBottom:40 }}>
+          Roofs we’ve <em>put our name on.</em>
+        </Heading>
+        <div className="ld-gal">
+          <div className="ld-gal-wide" style={{ gridColumn:'span 2', gridRow:'span 2', borderRadius:18, overflow:'hidden' }}>
+            <div style={{ height:'100%' }} className="ld-gal-clip">
+              <Clip src="/videos/roof-flyover.mp4" poster="/photos/roof-flyover-poster.jpg" label="Drone flyover of a home we re-roofed"/>
+            </div>
+          </div>
+          {GALLERY.map((g, i) => (
+            <button key={g.src} type="button" className={`ld-gal-cell ${g.wide ? 'ld-gal-wide' : ''}`} style={g.wide ? { gridColumn:'span 2' } : undefined}
+              onClick={() => setOpen(i)} aria-label={`Open photo: ${g.label}`}>
+              <img src={g.src} alt={g.label} loading="lazy"/>
+              <span className="ld-gal-cap">{g.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {open !== null && (
+        <div className="ld-lightbox" role="dialog" aria-modal="true" aria-label={GALLERY[open].label} onClick={close}>
+          <button type="button" className="ld-round" aria-label="Previous photo" style={{ position:'absolute', left:20, top:'50%', marginTop:-24 }} onClick={e => { e.stopPropagation(); step(-1) }}><Arrow dir="left"/></button>
+          <figure style={{ margin:0, textAlign:'center' }} onClick={e => e.stopPropagation()}>
+            <img src={GALLERY[open].src} alt={GALLERY[open].label}/>
+            <figcaption style={{ color:'rgba(255,255,255,0.85)', fontSize:14.5, marginTop:14 }}>{GALLERY[open].label} <span style={{ opacity:0.5 }}>· {open + 1} of {GALLERY.length}</span></figcaption>
+          </figure>
+          <button type="button" className="ld-round" aria-label="Next photo" style={{ position:'absolute', right:20, top:'50%', marginTop:-24 }} onClick={e => { e.stopPropagation(); step(1) }}><Arrow/></button>
+          <button type="button" className="ld-round" aria-label="Close photo" style={{ position:'absolute', right:20, top:20 }} onClick={close}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+          </button>
+        </div>
+      )}
+      <style>{`.ld-gal-clip .ld-clip{height:100%;aspect-ratio:auto;border-radius:0}`}</style>
+    </section>
+  )
+}
+
+// ─── Process: four panels, the open one tells you what happens ───────────────
+export function ProcessSection() {
+  const { openSchedule } = useModals()
+  const [ref, shown] = useReveal(0.1)
+  const [on, setOn] = useState(0)
+  return (
+    <section id="process" ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:WHITE }}>
+      <div className="ld-wrap">
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', gap:24, flexWrap:'wrap', marginBottom:40 }}>
+          <Heading label="How it works" lede="Four steps, no surprises. Tap a step to see what actually happens.">
+            From first call <em>to final walkthrough.</em>
+          </Heading>
+          <button type="button" className="ld-pill ld-pill--navy" onClick={openSchedule}>Start with a free inspection <Arrow/></button>
+        </div>
+        <div className="ld-steps">
+          {PROCESS.map((p, i) => (
+            <button key={p.n} type="button" className={`ld-step ${i === on ? 'is-on' : ''}`} aria-expanded={i === on}
+              onClick={() => setOn(i)} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)}>
+              <span style={{ fontFamily:SERIF, fontSize:48, lineHeight:1, color: i === on ? ORANGE : '#C9C5BC', transition:'color .35s ease' }}>{i + 1}</span>
+              <span style={{ display:'block' }}>
+                <span style={{ display:'block', fontFamily:SERIF, fontSize:21, lineHeight:1.2, marginBottom:10 }}>{p.title}</span>
+                <span className="ld-step-desc" style={{ display:'block' }}>{p.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── Reviews: one at a time, in the customer's words ─────────────────────────
+export function ReviewsSection() {
+  const [ref, shown] = useReveal(0.1)
+  const [i, setI] = useState(0)
+  const [hold, setHold] = useState(false)
+  const n = REVIEWS.length
+  useEffect(() => {
+    if (hold || !shown) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setI(x => (x + 1) % n), 8000)
+    return () => clearInterval(t)
+  }, [hold, shown, n])
+  const r = REVIEWS[i]
+  return (
+    <section id="reviews" ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:OFF }}>
+      <div className="ld-wrap ld-rev-grid">
+        <div>
+          <div className="ld-label">Reviews</div>
+          <div style={{ display:'flex', alignItems:'center', gap:14 }}>
+            <GoogleG size={34}/>
+            <div style={{ fontFamily:SERIF, fontSize:72, fontWeight:600, color:NAVY, lineHeight:0.9, letterSpacing:'-0.03em' }}>{RATING.value}</div>
+          </div>
+          <div style={{ marginTop:14 }}><Stars/></div>
+          <p style={{ fontSize:15.5, color:INK, lineHeight:1.65, marginTop:12 }}>Across {RATING.count} Google reviews from homeowners and business owners in Houston and Dallas.</p>
+          <a href="https://www.google.com/search?q=LD+Roofing+%26+Exteriors+reviews" target="_blank" rel="noreferrer" className="ld-pill ld-pill--line" style={{ marginTop:22 }}>Read them on Google <Arrow/></a>
+        </div>
+        <div onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+          <figure key={i} className="ld-quote" style={{ margin:0, minHeight:250 }}>
+            <blockquote style={{ fontFamily:SERIF, fontSize:'clamp(24px,3vw,38px)', lineHeight:1.3, letterSpacing:'-0.01em', color:NAVY, margin:0 }}>{r.text}</blockquote>
+            <figcaption style={{ marginTop:24, fontSize:15.5, color:INK }}><strong style={{ color:NAVY }}>{r.name}</strong> · {r.role}</figcaption>
+          </figure>
+          <div style={{ display:'flex', alignItems:'center', gap:14, marginTop:30 }}>
+            <button type="button" className="ld-round" aria-label="Previous review" onClick={() => setI((i - 1 + n) % n)}><Arrow dir="left"/></button>
+            <button type="button" className="ld-round" aria-label="Next review" onClick={() => setI((i + 1) % n)}><Arrow/></button>
+            <span style={{ fontSize:14, color:MUTED }} aria-live="polite">{i + 1} of {n}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── Service areas: type your city ───────────────────────────────────────────
+export function ServiceAreasSection() {
+  const [ref, shown] = useReveal(0.1)
+  const { metro, team } = useMetro()
+  const [q, setQ] = useState('')
+  const term = q.trim().toLowerCase()
+  const matches = term ? LOCATIONS.filter(l => l.name.toLowerCase().includes(term)).slice(0, 8) : []
+  const cities = citiesByMetro(metro || 'houston')
+  return (
+    <section id="service-areas" ref={ref} className={`ld-sec reveal ${shown ? 'is-in' : ''}`} style={{ background:WHITE }}>
+      <div className="ld-wrap ld-area-grid">
+        <div>
+          <Heading label="Service areas" lede="We cover greater Houston and Dallas-Fort Worth, plus the cities around them. Type yours to check.">
+            Do we come <em>to you?</em>
+          </Heading>
+          <div style={{ position:'relative', marginTop:28, maxWidth:440 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ position:'absolute', left:18, top:17, color:MUTED }}><circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.8"/><path d="M20 20l-3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Your city or county" aria-label="Search the cities and counties we serve"
+              style={{ width:'100%', padding:'15px 18px 15px 46px', font:"400 16px 'Barlow',sans-serif", border:`1px solid ${BORDER}`, borderRadius:999, outline:'none', background:OFF, color:'#0D0D0D' }}/>
+          </div>
+          <div aria-live="polite" style={{ marginTop:16, minHeight:54, maxWidth:440 }}>
+            {term && matches.length > 0 && matches.map(l => (
+              <Link key={l.slug} to={`/service-areas/${l.slug}`} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:12, padding:'13px 4px', borderBottom:`1px solid ${BORDER}`, textDecoration:'none', color:NAVY, fontSize:16, fontWeight:600 }}>
+                <span>Yes, we serve {placeName(l)}</span><span style={{ color:ORANGE, display:'inline-flex' }}><Arrow/></span>
+              </Link>
+            ))}
+            {term && matches.length === 0 && (
+              <p style={{ fontSize:15.5, color:INK, lineHeight:1.65 }}>We don’t have a page for that one yet, but we may still cover it. Call {team.first} at <a href={`tel:${team.phone}`} style={{ color:NAVY, fontWeight:600, textDecoration:'none' }}>{team.phone}</a> and ask.</p>
+            )}
+          </div>
+        </div>
+        <div>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, flexWrap:'wrap', marginBottom:20 }}>
+            <div style={{ fontFamily:SERIF, fontSize:22, color:NAVY }}>{team.area}</div>
+            <MetroSwitch light/>
+          </div>
+          <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
+            {cities.map(c => (<Link key={c.slug} to={`/service-areas/${c.slug}`} className="ld-chip">{c.name}</Link>))}
+          </div>
+          <Link to="/service-areas" style={{ display:'inline-flex', alignItems:'center', gap:8, marginTop:24, fontSize:15, fontWeight:600, color:NAVY, textDecoration:'none' }}>All cities and counties <Arrow/></Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── Closing panel ───────────────────────────────────────────────────────────
+export function CTA() {
+  const { openSchedule } = useModals()
+  const { team } = useMetro()
+  return (
+    <div style={{ background:WHITE }}>
+      <section className="ld-close">
+        <img src="/photos/hero-roof-3.jpg" alt="" loading="lazy" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover' }}/>
+        <div style={{ position:'absolute', inset:0, background:'rgba(10,12,16,0.58)' }}/>
+        <div style={{ position:'relative', maxWidth:720, margin:'0 auto' }}>
+          <h2 style={{ fontFamily:SERIF, fontWeight:600, fontSize:'clamp(34px,4.8vw,60px)', color:WHITE, lineHeight:1.05, letterSpacing:'-0.02em', marginBottom:18 }}>Your roof deserves <em style={{ fontWeight:400 }}>a second opinion.</em></h2>
+          <p style={{ fontSize:17.5, color:'rgba(255,255,255,0.88)', lineHeight:1.7, marginBottom:34 }}>The inspection is free. You get a straight answer with photos, and no pressure either way.</p>
+          <div style={{ display:'flex', gap:12, justifyContent:'center', flexWrap:'wrap' }}>
+            <button type="button" className="ld-pill ld-pill--orange" onClick={openSchedule}>Book a free inspection <Arrow/></button>
+            <a className="ld-pill ld-pill--glass" href={`tel:${team.phone}`}><PhoneIcon/> Call {team.first} {team.phone}</a>
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }

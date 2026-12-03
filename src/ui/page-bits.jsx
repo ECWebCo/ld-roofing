@@ -59,7 +59,7 @@ export function FaqAccordion({ faqs, heading = 'Frequently Asked Questions' }) {
   return (
     <div>
       {heading && <h2 style={{ fontFamily:"'Source Serif 4',serif", fontSize:'clamp(24px,3.5vw,34px)', color:NAVY, marginBottom:28 }}>{heading}</h2>}
-      <div style={{ border:`1px solid ${BORDER}`, background:WHITE }}>
+      <div style={{ border:`1px solid ${BORDER}`, background:WHITE, borderRadius:20, overflow:'hidden' }}>
         {faqs.map((f, i) => {
           const isOpen = open === i
           return (
