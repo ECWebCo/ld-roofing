@@ -1,5 +1,6 @@
 // ─── Shared site content (reviews, stats, gallery, process) ──────────────────
 import { RATING } from '../ui/theme.js'
+import { CITIES } from './locations.js'
 
 export const REVIEWS = [
   { name:'Rick', role:'Business Owner', stars:5, text:'"LD Roofing & Exteriors are the most professional and friendly contractors I have ever worked with. Top quality work and great pricing. Lane the owner really cares about helping his clients."' },
@@ -13,7 +14,7 @@ export const STATS = [
   { num: 500, suffix:'+', label:'Roofs Replaced' },
   { num: 10,  suffix:'+', label:'Years of Experience' },
   { num: RATING.count, suffix:'', label:'5-Star Reviews' },
-  { num: 32,  suffix:'',  label:'Cities Served' },
+  { num: CITIES.length, suffix:'', label:'Cities Served' },
 ]
 
 export const GALLERY = [
