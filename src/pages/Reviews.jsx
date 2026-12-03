@@ -8,7 +8,7 @@ export default function Reviews() {
   return (
     <>
       <Seo
-        title="Reviews | LD Roofing & Exteriors — 5.0 Stars in Houston & Dallas"
+        title="Reviews | LD Roofing & Exteriors, 5.0 Stars in Houston & Dallas"
         description={`Read what Houston and Dallas homeowners say about LD Roofing & Exteriors. ${RATING.value}-star rated across ${RATING.count} Google reviews for honest, quality roofing and great communication.`}
         path="/reviews"
         schema={[breadcrumbSchema(crumbs), orgSchema()]}

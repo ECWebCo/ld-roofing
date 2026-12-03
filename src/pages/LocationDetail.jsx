@@ -4,7 +4,7 @@ import { NAVY, ORANGE, OFF, MUTED, BORDER, WHITE, DARK, SITE_URL, PHONE_HOUSTON,
 import { PageHero, CtaBand, FaqAccordion } from '../ui/page-bits'
 import { Stars, renderSection } from '../ui/primitives'
 import { getLocationBySlug, getLocationBySlug as findLoc } from '../data/locations'
-import { CITIES, CITY_DEEP } from '../data/locations'
+import { CITIES, CITY_DEEP, CITY_FAQS, placeName } from '../data/locations'
 import { SERVICES } from '../data/services'
 import { ROOF_TYPES } from '../data/roofTypes'
 import { REVIEWS } from '../data/content'
@@ -13,7 +13,7 @@ const phoneFor = (metro) => metro === 'dallas' ? PHONE_DALLAS : PHONE_HOUSTON
 
 // Location-specific FAQs so each page has unique, useful Q&A (not boilerplate).
 function localFaqs(loc) {
-  const where = loc.kind === 'county' ? loc.name : `${loc.name}, TX`
+  const where = placeName(loc)
   return [
     { q:`Do you offer free roof inspections in ${where}?`,
       a:`Yes. Our roof inspections in ${where} are completely free with no obligation. We arrive on time, inspect thoroughly, document every issue with photos, and walk you through exactly what we find.` },
@@ -32,7 +32,7 @@ export default function LocationDetail() {
   if (!loc) return <Navigate to="/service-areas" replace />
 
   const isCounty = loc.kind === 'county'
-  const where = isCounty ? loc.name : `${loc.name}, TX`
+  const where = placeName(loc)
   const phone = phoneFor(loc.metro)
   const url = `${SITE_URL}/service-areas/${loc.slug}`
   const crumbs = [
@@ -40,7 +40,7 @@ export default function LocationDetail() {
     { name:'Service Areas', path:'/service-areas' },
     { name:loc.name, path:`/service-areas/${loc.slug}` },
   ]
-  const faqs = localFaqs(loc)
+  const faqs = [...(CITY_FAQS[loc.slug] || []), ...localFaqs(loc)]
   const deep = !isCounty ? CITY_DEEP[loc.slug] : null
 
   // Nearby links: cities use their `nearby` list; counties link their member cities.
@@ -63,7 +63,7 @@ export default function LocationDetail() {
         ]}
       />
       <PageHero
-        eyebrow={isCounty ? 'County Service Area' : `${loc.metro === 'dallas' ? 'Dallas–Fort Worth' : 'Greater Houston'} · ${loc.county || ''}`}
+        eyebrow={isCounty ? 'County Service Area' : `${loc.metro === 'dallas' ? 'Dallas-Fort Worth' : 'Greater Houston'} · ${loc.county || ''}`}
         title={`Roofing in ${loc.name}`}
         intro={loc.blurb}
         crumbs={crumbs}
@@ -118,7 +118,7 @@ export default function LocationDetail() {
             <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:ORANGE }}/>
             <Stars/>
             <p style={{ fontSize:18, color:WHITE, lineHeight:1.7, fontFamily:"'Source Serif 4',serif", fontStyle:'italic', margin:'16px 0 14px' }}>{REVIEWS[loc.metro === 'dallas' ? 4 : 1].text}</p>
-            <div style={{ fontSize:13, color:'rgba(255,255,255,0.6)' }}>— {REVIEWS[loc.metro === 'dallas' ? 4 : 1].name}, {REVIEWS[loc.metro === 'dallas' ? 4 : 1].role}</div>
+            <div style={{ fontSize:13, color:'rgba(255,255,255,0.6)' }}>{REVIEWS[loc.metro === 'dallas' ? 4 : 1].name}, {REVIEWS[loc.metro === 'dallas' ? 4 : 1].role}</div>
           </div>
 
           <CtaBand heading={`Get a free roof inspection in ${loc.name}`} text={`Call ${phone} or request your free, no-obligation inspection online. We respond within 24 hours.`}/>

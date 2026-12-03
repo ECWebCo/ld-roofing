@@ -80,7 +80,9 @@ export const orgSchema = () => ({
     { '@type': 'ContactPoint', contactType: 'customer service', name: 'Houston Division', telephone: PHONE_HOUSTON_E164, areaServed: 'Greater Houston, TX' },
     { '@type': 'ContactPoint', contactType: 'customer service', name: 'Dallas Division', telephone: PHONE_DALLAS_E164, areaServed: 'Dallas-Fort Worth, TX' },
   ],
-  areaServed: CITIES.map(c => ({ '@type': 'City', name: `${c.name}, TX` })),
+  areaServed: CITIES.map(c => c.neighborhood
+    ? { '@type': 'Place', name: `${c.where}, TX` }
+    : { '@type': 'City', name: `${c.name}, TX` }),
   knowsAbout: SERVICES.map(s => s.title),
   sameAs: SAME_AS,
   address: { '@type': 'PostalAddress', addressLocality: 'Houston', addressRegion: 'TX', addressCountry: 'US' },

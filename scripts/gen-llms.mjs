@@ -7,12 +7,12 @@ import { dirname, resolve } from 'node:path'
 
 import { SERVICES } from '../src/data/services.js'
 import { ROOF_TYPES } from '../src/data/roofTypes.js'
-import { CITIES, COUNTIES } from '../src/data/locations.js'
+import { CITIES, COUNTIES, placeName } from '../src/data/locations.js'
 import { RATING, PHONE_HOUSTON, PHONE_DALLAS, EMAIL, SITE_URL } from '../src/ui/theme.js'
 
 const distDir = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 const cities = (metro) => CITIES.filter(c => c.metro === metro)
-const cityLine = (c) => `- [Roofing in ${c.name}, TX](${SITE_URL}/service-areas/${c.slug}): ${c.county}`
+const cityLine = (c) => `- [Roofing in ${placeName(c)}](${SITE_URL}/service-areas/${c.slug}): ${c.county}`
 
 const txt = `# LD Roofing & Exteriors
 

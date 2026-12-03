@@ -11,7 +11,15 @@ export const CITIES = [
   // ── Houston metro ──────────────────────────────────────────────────────────
   { kind:'city', metro:'houston', name:'Houston', slug:'houston-tx', county:'Harris County',
     blurb:'As the largest city in Texas, Houston roofs battle Gulf humidity, hurricane-season winds, and intense summer heat. We help homeowners across every part of the city, from the Inner Loop to the suburbs, protect their homes against all of it.',
-    nearby:['sugar-land-tx','katy-tx','pearland-tx','cypress-tx','spring-tx','pasadena-tx'] },
+    nearby:['bellaire-tx','meyerland-houston-tx','sugar-land-tx','katy-tx','pearland-tx','cypress-tx','spring-tx','pasadena-tx'] },
+  { kind:'city', metro:'houston', name:'Bellaire', slug:'bellaire-tx', county:'Harris County',
+    blurb:'Bellaire is its own city inside Houston, known as the City of Homes. Original postwar ranch houses sit beside large custom builds under mature live oaks, and each kind of roof needs a different approach. We serve the whole city with inspections, repairs, and replacements.',
+    nearby:['meyerland-houston-tx','houston-tx','sugar-land-tx','missouri-city-tx'] },
+  // Meyerland is a Houston neighborhood, not a city: `neighborhood` keeps it out
+  // of city counts and City schema, and `where` replaces the default "Name, TX".
+  { kind:'city', neighborhood:true, where:'Meyerland, Houston', metro:'houston', name:'Meyerland', slug:'meyerland-houston-tx', county:'Harris County',
+    blurb:'Meyerland is a southwest Houston neighborhood along Brays Bayou, built in the 1950s and 60s and known for its mid-century ranch homes. Many were raised or rebuilt after the floods of 2015 through 2017, so we work on everything from original low-pitched roofs to brand-new elevated builds.',
+    nearby:['bellaire-tx','houston-tx','missouri-city-tx','sugar-land-tx'] },
   { kind:'city', metro:'houston', name:'Sugar Land', slug:'sugar-land-tx', county:'Fort Bend County',
     blurb:'Sugar Land’s established master-planned communities take pride in their curb appeal, and the right roof is a big part of it. We match materials and colors to your neighborhood’s standards while standing up to Fort Bend County’s heat and storms.',
     nearby:['houston-tx','missouri-city-tx','richmond-tx','katy-tx'] },
@@ -119,7 +127,7 @@ export const COUNTIES = [
   // ── Houston metro ──
   { kind:'county', metro:'houston', name:'Harris County', slug:'harris-county-tx',
     blurb:'Harris County is home to Houston and millions of homeowners facing Gulf humidity, hurricane-season wind, and relentless summer heat. We serve communities across the county with residential and commercial roofing.',
-    cities:['Houston','Katy','Cypress','Spring','Pasadena','Baytown','Tomball','Humble'] },
+    cities:['Houston','Bellaire','Katy','Cypress','Spring','Pasadena','Baytown','Tomball','Humble'] },
   { kind:'county', metro:'houston', name:'Fort Bend County', slug:'fort-bend-county-tx',
     blurb:'One of the fastest-growing counties in the nation, Fort Bend blends established master-planned communities with rapid new construction. We serve homeowners throughout the county.',
     cities:['Sugar Land','Missouri City','Richmond','Katy'] },
@@ -155,6 +163,11 @@ export const LOCATIONS = [...CITIES, ...COUNTIES]
 export const getLocationBySlug = (slug) => LOCATIONS.find(l => l.slug === slug)
 export const citiesByMetro = (metro) => CITIES.filter(c => c.metro === metro)
 export const countiesByMetro = (metro) => COUNTIES.filter(c => c.metro === metro)
+// Display name for a location: counties as-is, cities as "Name, TX", and
+// neighborhoods by their own `where` (for example "Meyerland, Houston").
+export const placeName = (l) => l.kind === 'county' ? l.name : (l.where || `${l.name}, TX`)
+// Real cities only (neighborhood pages do not count as a city served).
+export const CITY_COUNT = CITIES.filter(c => !c.neighborhood).length
 
 // ─── Deep, city-specific content for priority pages ──────────────────────────
 // These are the cities pulling the most Search Console impressions. The extra
@@ -162,6 +175,28 @@ export const countiesByMetro = (metro) => COUNTIES.filter(c => c.metro === metro
 // they already rank for (page 2), to push them onto page 1. Genuinely local
 // and unique per city — do not templatize.
 export const CITY_DEEP = {
+  'bellaire-tx': [
+    { type:'h2', text:'Roofing for the City of Homes' },
+    { type:'p', text:'Bellaire is an independent city of about 17,000 people surrounded by Houston, with its own city hall, its own building department, and a housing mix you will not find anywhere else nearby. Blocks of original 1950s ranch homes sit beside large two-story custom builds with steep, complex roofs, and nearly all of it is shaded by mature live oaks. That mix means no two Bellaire roofs call for the same plan.' },
+    { type:'h3', text:'Roof repair in Bellaire' },
+    { type:'p', text:'On Bellaire’s newer custom homes, repairs usually come down to the details: valleys, dormers, chimney flashing, and the places where roof planes meet. On the older ranch homes, it is more often aging shingles and worn pipe boots. Either way, we trace the problem to its source and fix that, not just the spot that shows.' },
+    { type:'h3', text:'Roof leak repair in Bellaire' },
+    { type:'p', text:'Heavy tree cover is part of Bellaire’s charm, and it is hard on roofs. Leaves and small limbs collect in valleys and gutters, hold moisture against the shingles, and push water sideways under the roofing in a hard Gulf downpour. We find the true entry point, stop the water, and show you what caused it so it does not come back.' },
+    { type:'h3', text:'Roof replacement in Bellaire' },
+    { type:'p', text:'Bellaire handles its own permitting, separate from the City of Houston, including a residential re-roof permit. We confirm what the city requires before any work starts, protect your landscaping and driveway during tear-off, and help you choose a roof that suits both the home and the street.' },
+    { type:'callout', text:'Storms like Hurricane Beryl brought limbs down across Bellaire. If your roof has not been looked at since, a free, photo-documented inspection will show whether anything was missed.' },
+  ],
+  'meyerland-houston-tx': [
+    { type:'h2', text:'Roofing for Meyerland homes, original and rebuilt' },
+    { type:'p', text:'Meyerland dates to the mid-1950s and still has some of the best mid-century ranch homes in Houston, with long, low-pitched rooflines and wide overhangs. After the Memorial Day flood in 2015, the Tax Day flood in 2016, and Hurricane Harvey in 2017, many homes here were elevated or replaced with new raised builds. Today the neighborhood has both, often on the same block, and they need very different roofing work.' },
+    { type:'h3', text:'Roof repair in Meyerland' },
+    { type:'p', text:'A low-pitched roof sheds water more slowly, so small problems matter more. A lifted shingle, a cracked pipe boot, or tired flashing around a chimney can let water in during a long rain. We inspect the whole roof, document what we find with photos, and repair the cause.' },
+    { type:'h3', text:'Roof leak repair in Meyerland' },
+    { type:'p', text:'On a mid-century ranch, a ceiling stain often shows up well away from where the water got in, because water runs along the decking of a low-pitched roof before it drops. We trace the leak back to the real entry point and fix it properly, with fast response when a leak is active.' },
+    { type:'h3', text:'Roof replacement and MCIA approval' },
+    { type:'p', text:'Meyerland is deed restricted, and the Meyerland Community Improvement Association (MCIA) generally asks for written approval before a roof is replaced. The application calls for your roofer’s proposal showing the type of roof, the shingle, and the manufacturer warranty, and we put that together for you. Rules differ by section and are updated from time to time, so it is worth confirming the current requirements with the MCIA office before work starts.' },
+    { type:'callout', text:'Not sure whether your Meyerland roof needs a repair or a full replacement? Our free, photo-documented inspection gives you a straight answer, with no pressure either way.' },
+  ],
   'katy-tx': [
     { type:'h2', text:'Roofing built for Katy weather' },
     { type:'p', text:'Katy has grown from farmland into one of the largest master-planned suburbs in the country, which means thousands of homes built in the late 1990s and 2000s are now hitting the age where a builder-grade roof gives out. Add the Gulf Coast heat, heavy downpours, and tropical-season wind, and Katy roofs work hard. We serve all of greater Katy across Harris, Fort Bend, and Waller counties.' },
@@ -228,5 +263,24 @@ export const CITY_DEEP = {
     { type:'p', text:'We handle hail damage, wind-lifted shingles, and the leaks that follow a storm, always fixing the root cause rather than the symptom.' },
     { type:'h3', text:'Roof leak repair in Garland' },
     { type:'p', text:'A leak rarely starts where the stain appears. We trace it to the source and deliver a lasting repair, with emergency response available.' },
+  ],
+}
+
+
+// ─── Extra, location-specific FAQs ───────────────────────────────────────────
+// Shown ahead of the standard location FAQs and included in FAQPage schema.
+// Keep these factual and hedged: local rules change.
+export const CITY_FAQS = {
+  'bellaire-tx': [
+    { q:'Do I need a permit to replace a roof in Bellaire, TX?',
+      a:'Bellaire has its own building department, separate from the City of Houston, and it issues a residential re-roof permit. Requirements can change, so we confirm the current rules with the city before work begins on your home.' },
+    { q:'Do you work on both older ranch homes and newer custom homes in Bellaire?',
+      a:'Yes. We repair and replace roofs on Bellaire’s original postwar ranch homes and on its newer two-story custom builds, including steep roofs with multiple valleys and dormers.' },
+  ],
+  'meyerland-houston-tx': [
+    { q:'Do I need approval to replace a roof in Meyerland?',
+      a:'In most cases, yes. Meyerland is deed restricted, and the Meyerland Community Improvement Association (MCIA) generally requires written approval before a roof is replaced. The application asks for your roofer’s proposal showing the roof type, shingle, and manufacturer warranty. Rules differ by section, so check with the MCIA office for your address.' },
+    { q:'What roof colors are allowed in Meyerland?',
+      a:'MCIA guidance has generally accepted shades of tan, brown, gray, black, and white, and has not accepted exposed-fastener metal panels. The rules differ by section and can change, so confirm with MCIA before you choose a color.' },
   ],
 }

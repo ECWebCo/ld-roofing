@@ -8,7 +8,7 @@ export default function FaqPage() {
   return (
     <>
       <Seo
-        title="Roofing FAQ | LD Roofing & Exteriors — Houston & Dallas"
+        title="Roofing FAQ | LD Roofing & Exteriors, Houston & Dallas"
         description="Answers to common roofing questions: are inspections free, how long does a replacement take, do you work with insurance, how much does a roof cost, financing, and more."
         path="/faq"
         schema={[breadcrumbSchema(crumbs), faqSchema(FAQS)]}
